@@ -153,9 +153,9 @@ def _specimen(sid):
 
 
 def _windows(items):
-    return pd.DataFrame([dict(id=s["id"], animal=s["signature"], start=s["start"], end=s["end"])
-                         for s in items if s.get("start") is not None],
-                        columns=["id", "animal", "start", "end"])
+    rows = [dict(id=s["id"], animal=s["signature"], start=s["start"], end=s["end"])
+            for s in items if s.get("start") is not None]
+    return pd.DataFrame(rows, columns=["id", "animal", "start", "end"]).sort_values("start", ignore_index=True)
 
 
 def _tracker(s):

@@ -29,7 +29,7 @@ def test_specimen_with_context(site):
 
 def test_recording_is_cached_and_checked(site):
     trace = pz.recording("rec_01")
-    assert len(trace.data) == 1000 and len(trace.windows) == 2
+    assert len(trace.data) == 1000 and list(trace.windows.id) == ["B-001", "D-001"]
     cached = pz.cache_dir() / "recordings/test/rec_01.h5"
     assert cached.exists()
     pz._zoo._recordings.clear()
