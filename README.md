@@ -1,0 +1,48 @@
+# pypilzoo
+
+Load the specimens and recordings of the [Pupil Zoo](https://cogneuro-uit.github.io/pupil-zoo/),
+a visual field guide to artifacts in pupillometry data.
+
+```sh
+pip install "pypilzoo[pypillometry,plot]"
+```
+
+```python
+import pypilzoo as pz
+
+pz.animals()                      # the artifacts
+pz.specimens("comb")              # the specimens of one artifact
+pz.plot("comb")                   # one panel per specimen
+
+c = pz.specimen("C-002")          # samples as a pandas DataFrame in c.data
+d = c.to_pypillometry()           # or as a pypillometry EyeData object
+
+rec = pz.example("comb")          # the whole recording with the comb windows
+d, iv = rec.to_pypillometry(), rec.intervals()
+```
+
+Files are downloaded once, checked against the zoo's checksums and kept in
+`~/.cache/pypilzoo` (set `PYPILZOO_CACHE` to change it). The catalog is read
+from the website. Offline, the last copy or the one included in the package
+is used. `pz.set_site("path/to/_site")` reads a local build of the zoo.
+
+Each `Trace` has `data` with `time_ms`, `pupil_<eye>` and `valid_<eye>`
+(1 = observed and unmasked), plus extra columns such as gaze. `pupil(eye)`
+gives the pupil with invalid samples as NaN.
+
+## License
+
+MIT. The zoo's data carry their own licenses, listed on the website.
+
+## Development
+
+```sh
+pip install -e ".[test]"
+pytest
+```
+
+Before a release, refresh the catalog that comes with the package:
+
+```sh
+curl -o src/pypilzoo/catalog.json https://cogneuro-uit.github.io/pupil-zoo/data/catalog.json
+```
