@@ -1,0 +1,77 @@
+import pandas as pd
+import pytest
+
+import pypilzoo as pz
+
+
+def test_tables(site):
+    assert pz.animals().loc["blink", "specimens"] == 1
+    assert list(pz.specimens("blink").index) == ["B-001"]
+    assert pz.recordings().loc["rec_01", "tracker"] == "Test tracker"
+    with pytest.raises(KeyError, match="No artifact"):
+        pz.specimens("nothing")
+
+
+def test_specimen_csv_and_alias(site):
+    trace = pz.specimen("OLD1")
+    assert trace.id == "B-001"
+    assert trace.eyes == ["left"] and trace.channels == ["gaze_x_left", "gaze_y_left"]
+    assert trace.pupil("left").isna().sum() == 30
+    assert trace.windows.to_dict("records") == [dict(id="B-001", animal="blink", start=2000.0, end=2300.0)]
+    assert trace.sampling_rate == 100.0
+
+
+def test_specimen_with_context(site):
+    trace = pz.specimen("B-001", context="1 s")
+    assert trace.data.time_ms.iloc[0] == 1000.0 and trace.data.time_ms.iloc[-1] == 3290.0
+    assert trace.eyes == ["left", "right"]
+
+
+def test_recording_is_cached_and_checked(site):
+    trace = pz.recording("rec_01")
+    assert len(trace.data) == 1000 and len(trace.windows) == 2
+    cached = pz.cache_dir() / "recordings/test/rec_01.h5"
+    assert cached.exists()
+    pz._zoo._recordings.clear()
+    cached.write_bytes(b"changed")
+    assert len(pz.recording("rec_01").data) == 1000
+
+
+def test_checksum_mismatch(site):
+    (site / "site/data/B-001.csv").write_text("time_ms\n0\n")
+    with pytest.raises(OSError, match="checksum"):
+        pz.specimen("B-001")
+    assert not list(pz.cache_dir().glob("specimens/*"))
+
+
+def test_example_keeps_the_artifact_windows(site):
+    trace = pz.example("drift")
+    assert trace.id == "rec_01" and list(trace.windows.id) == ["D-001"]
+
+
+def test_overlay(site):
+    assert (pz.overlay("B-001", "cubic").pupil_left == 400).all()
+
+
+def test_offline_falls_back(site, tmp_path):
+    pz.set_site(tmp_path / "missing")
+    with pytest.warns(UserWarning, match="Could not read"):
+        assert pz.catalog()["schema_version"] == 3
+
+
+def test_plot(site):
+    pytest.importorskip("matplotlib")
+    import matplotlib
+    matplotlib.use("Agg")
+    assert len(pz.plot("blink").axes) == 1
+    assert len(pz.plot("drift").axes) == 1
+
+
+def test_to_pypillometry(site):
+    pytest.importorskip("pypillometry")
+    trace = pz.specimen("B-001")
+    d = trace.to_pypillometry()
+    assert d.data.mask["left_pupil"].sum() == 30
+    assert "left_x" in d.data and "left_y" in d.data
+    iv = trace.intervals()
+    assert iv.label == "blink" and len(iv) == 1
