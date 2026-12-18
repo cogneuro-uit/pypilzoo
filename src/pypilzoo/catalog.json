@@ -1,0 +1,1821 @@
+{
+  "schema_version": 3,
+  "repository": "https://github.com/cogneuro-uit/pupil-zoo",
+  "animals": {
+    "blink": {
+      "id": "blink",
+      "title": "Blink",
+      "subtitle": "Brief pupil loss with steep flanks",
+      "aliases": [
+        "blinks",
+        "isolated blink"
+      ],
+      "eye": "both",
+      "related": "slow-blink",
+      "prefix": "B",
+      "description": "Look for the flanks. The measured area falls sharply as the lid closes, disappears briefly and rises sharply as the eye reopens. A gap alone is insufficient to identify a blink.\n\n## Possible origins\n\nAn eyelid crossing the pupil can shrink the visible area before tracking stops. Simultaneous gaps support a blink interpretation. Check a blink channel or eye video when available.\n\n## Consequences\n\nLow samples left at the edges of a bridged blink pull averages down. In a baseline window they distort every later value of the trial [@mathot2018].\n\n## Approaches\n\nInspect the samples at both edges before interpolating. Bridging only missing samples can leave the low measurements on either side in the signal.\n\nPublished preprocessing guidelines describe how to mark samples around blinks and bridge the gaps [@kret2019; @mathot2018]. Residual blink distortions in a baseline period bias divisive baseline correction more strongly than subtractive correction [@mathot2018].\n\n## Keeper\u2019s notes\n\nThe highlighted interval is the curator\u2019s viewing window. The actual loss of tracking is shorter.",
+      "resources": {}
+    },
+    "comb": {
+      "id": "comb",
+      "title": "Comb",
+      "subtitle": "A burst of narrow, repeated dips",
+      "aliases": [
+        "combs",
+        "comb pattern",
+        "comb artifact"
+      ],
+      "eye": "right",
+      "related": "blink",
+      "prefix": "C",
+      "description": "A burst of narrow drops and gaps makes a row of teeth in the right pupil trace. Zoom in to see individual teeth, then compare the other eye.\n\n## Possible origins\n\nCoincident off-screen gaze can point to intermittent tracking loss. The pupil trace alone cannot establish the cause.\n\n## Lookalikes\n\nA [blink](#animal/blink) produces one wide gap with steep flanks. A comb produces many narrow ones in quick succession, often in one eye only.\n\n## Approaches\n\nMask samples around off-screen gaze and dips far below the recent local maximum. Inspect the remaining gaps before deciding whether to interpolate.\n\n## Keeper\u2019s notes\n\nA low-pass filter can turn a series of tiny dips into one convincing long dip. Inspect the individual samples first.",
+      "resources": {}
+    },
+    "eye-ratio-drift": {
+      "id": "eye-ratio-drift",
+      "title": "Eye-ratio drift",
+      "subtitle": "A changing left\u2013right pupil ratio",
+      "aliases": [
+        "eye ratio drift",
+        "binocular drift",
+        "drifting eye ratio"
+      ],
+      "eye": "ratio",
+      "related": "slow-blink",
+      "prefix": "ERD",
+      "description": "The two pupils can rise and fall together while the ratio of their measured areas changes. A ratio above 1 means the left pupil measures larger. Below 1, the right measures larger.\n\n## Possible origins\n\nHead angle, uneven lighting and lid position are possible explanations. Check head position, illumination and eye video if available. The source recordings leave this question open.\n\nGaze position alone changes the measured size. The camera sees the pupil at an angle that depends on where the eye points, and the image is foreshortened. In the simplest geometric model, the measured area scales with the cosine of the angle $\\theta$ between the eye-to-camera axis and the eye-to-target axis, $A_\\text{measured} \\approx A \\cos\\theta$ [@hayes2016]. Each eye views the camera from a different angle, so a shift in gaze can change the two measurements differently.\n\n## Approaches\n\nInspect both eyes separately before merging them. A locally adjusted offset can help combine the signals, but may obscure a real difference. Keep the individual channels for sensitivity checks.\n\n## Open questions\n\nWhy does the larger pupil switch sides? Recordings with gaze position, head position and illumination would help to separate the explanations.\n\n## Keeper\u2019s notes\n\nWhich eye measures larger can change over time. Compare the beginning and end of the recording and look at the entire time course.",
+      "resources": {}
+    },
+    "slow-blink": {
+      "id": "slow-blink",
+      "title": "Slow blink",
+      "subtitle": "Blink with a slow reopening",
+      "aliases": [
+        "slow blinks",
+        "slow reopening",
+        "prolonged blink offset"
+      ],
+      "eye": "left",
+      "related": "blink",
+      "prefix": "SB",
+      "description": "The closing flank is steep, as in an ordinary blink. The opening flank extends for hundreds of milliseconds after the tracker starts measuring the pupil again.\n\n## Possible origins\n\nThe lid may still cover part of the pupil as it opens. A synchronized eye video could distinguish lid movement from difficulty reacquiring the pupil.\n\n## Lookalikes\n\nAn ordinary [blink](#animal/blink) recovers within a few samples. Compare the opening flank of several blinks in the same recording before deciding.\n\n## Approaches\n\nCompare standard interpolation with a longer mask. The kink detector extends individual blinks when the slope changes sharply at the join. A smoother line alone cannot tell us which estimate is closer to the true pupil size.\n\n## Keeper\u2019s notes\n\nCompare fast and slow blinks from the same recording. An interpolation margin that suits one blink can leave a dip after another.",
+      "resources": {}
+    }
+  },
+  "datasets": {
+    "artifact-recordings": {
+      "id": "artifact-recordings",
+      "title": "Pupil Zoo: binocular pupillometry recordings of blinks, slow blinks, comb artifacts and eye-ratio drift",
+      "url": "https://doi.org/10.6084/m9.figshare.35397454",
+      "doi": "10.6084/m9.figshare.35397454",
+      "license": "CC BY 4.0",
+      "authors": [
+        "Matthias Mittner"
+      ],
+      "access": "public",
+      "ownership": "zoo",
+      "description": "Seven binocular EyeLink recordings. Recording 04 covers a whole session. The others are excerpts. See the recording notes for preprocessing details.",
+      "source": {
+        "provider": "figshare",
+        "article": 35397454,
+        "version": 1,
+        "files": {
+          "README.md": {
+            "file_id": 72773233,
+            "bytes": 4048,
+            "sha256": "27e9d9fcb8c60b963da5e769ab67d33220b7401520d4e3d9e56ab141e6545895",
+            "url": "https://ndownloader.figshare.com/files/72773233",
+            "file": "README.md"
+          },
+          "SHA256SUMS": {
+            "file_id": 72773305,
+            "bytes": 714,
+            "sha256": "b6e3ae17a19c262885f963c774e4a7eec30a6d9269796cba0e355b360112cadd",
+            "url": "https://ndownloader.figshare.com/files/72773305",
+            "file": "SHA256SUMS"
+          },
+          "eyelink_01.h5": {
+            "file_id": 72773311,
+            "bytes": 778779,
+            "sha256": "43add28c39cfbb6fc6cdbf1d14e37811e88fdf72f5a7b35f7b5b08197b52b61f",
+            "url": "https://ndownloader.figshare.com/files/72773311",
+            "file": "eyelink_01.h5"
+          },
+          "eyelink_02.h5": {
+            "file_id": 72773314,
+            "bytes": 1205221,
+            "sha256": "59d09d92ebd0cd6c75022e8dfee3810ecbbd9ed5b8fbeb93ed06e027e1f50aa9",
+            "url": "https://ndownloader.figshare.com/files/72773314",
+            "file": "eyelink_02.h5"
+          },
+          "eyelink_03.h5": {
+            "file_id": 72773317,
+            "bytes": 877041,
+            "sha256": "34b3910aa7d645d1ce047c27dda8c2ee9cd09e1dbd409c8efe551c9155bdb802",
+            "url": "https://ndownloader.figshare.com/files/72773317",
+            "file": "eyelink_03.h5"
+          },
+          "eyelink_04.h5": {
+            "file_id": 72773320,
+            "bytes": 1368557,
+            "sha256": "22491f3a2516bebc4d3cb1eff3bdf0cfc9fe364d23675342a8c6937cb303692b",
+            "url": "https://ndownloader.figshare.com/files/72773320",
+            "file": "eyelink_04.h5"
+          },
+          "eyelink_05.h5": {
+            "file_id": 72773323,
+            "bytes": 976137,
+            "sha256": "07de36c7d745811514d1d6b66f922fe5a2ea63b2bd13517b6458565b21cd7891",
+            "url": "https://ndownloader.figshare.com/files/72773323",
+            "file": "eyelink_05.h5"
+          },
+          "eyelink_06.h5": {
+            "file_id": 72773329,
+            "bytes": 259803,
+            "sha256": "905bb2902a58df1493b45f7f85c3a3c03af70bb027240ba90d1d17f27c1fdfe0",
+            "url": "https://ndownloader.figshare.com/files/72773329",
+            "file": "eyelink_06.h5"
+          },
+          "eyelink_09.h5": {
+            "file_id": 72773332,
+            "bytes": 1458679,
+            "sha256": "7ce7ac88593b5068e66bab42763e838c3e7a6301d1b609a2553b055d5172f6fc",
+            "url": "https://ndownloader.figshare.com/files/72773332",
+            "file": "eyelink_09.h5"
+          },
+          "windows.csv": {
+            "file_id": 72773335,
+            "bytes": 1637,
+            "sha256": "2e2ce08ab8246ddc82de757887a0ae2a8360ac8812d559e609b0cf4e2410b255",
+            "url": "https://ndownloader.figshare.com/files/72773335",
+            "file": "windows.csv"
+          }
+        }
+      }
+    }
+  },
+  "recordings": {
+    "eyelink_01": {
+      "tracker": "EyeLink (desktop mount)",
+      "sampling_rate": 1000.0,
+      "description": "n-back task (black screen, bright room), both eyes; 3.5 min of a session with many blinks",
+      "id": "eyelink_01",
+      "format": "zoo-hdf5",
+      "file": "eyelink_01.h5",
+      "source_sha256": "d4b43ed814cdcad93ad104ac92f2ceedafce1f496fdeeffcd9aa1437811cf359",
+      "scope": "excerpt",
+      "measure": "Pupil area (a.u.)",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "start": 0.0,
+      "end": 208000.0,
+      "samples": 208001,
+      "file_id": 72773311,
+      "bytes": 778779,
+      "sha256": "43add28c39cfbb6fc6cdbf1d14e37811e88fdf72f5a7b35f7b5b08197b52b61f",
+      "url": "https://ndownloader.figshare.com/files/72773311",
+      "dataset": "artifact-recordings"
+    },
+    "eyelink_02": {
+      "tracker": "EyeLink Portable Duo",
+      "sampling_rate": 1000.0,
+      "description": "attention task, both eyes; 7 min of a session with frequent blinks and slow reopenings after them",
+      "id": "eyelink_02",
+      "format": "zoo-hdf5",
+      "file": "eyelink_02.h5",
+      "source_sha256": "7f7e6ec6ec685b7a164d25e2a736562a406b28783aba70e9e6d12cdff50c2935",
+      "scope": "excerpt",
+      "measure": "Pupil area (a.u.)",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "start": 0.0,
+      "end": 417000.0,
+      "samples": 417001,
+      "file_id": 72773314,
+      "bytes": 1205221,
+      "sha256": "59d09d92ebd0cd6c75022e8dfee3810ecbbd9ed5b8fbeb93ed06e027e1f50aa9",
+      "url": "https://ndownloader.figshare.com/files/72773314",
+      "dataset": "artifact-recordings"
+    },
+    "eyelink_03": {
+      "tracker": "EyeLink Portable Duo",
+      "sampling_rate": 1000.0,
+      "description": "attention task, both eyes; 5 min late in a session with bursts of comb artifacts in the right eye",
+      "id": "eyelink_03",
+      "format": "zoo-hdf5",
+      "file": "eyelink_03.h5",
+      "source_sha256": "5482db097ca203e260c043dad1f51f29cd2224f91120e4ee3c9656bd230149ce",
+      "scope": "excerpt",
+      "measure": "Pupil area (a.u.)",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "start": 0.0,
+      "end": 315000.0,
+      "samples": 315001,
+      "file_id": 72773317,
+      "bytes": 877041,
+      "sha256": "34b3910aa7d645d1ce047c27dda8c2ee9cd09e1dbd409c8efe551c9155bdb802",
+      "url": "https://ndownloader.figshare.com/files/72773317",
+      "dataset": "artifact-recordings"
+    },
+    "eyelink_04": {
+      "tracker": "EyeLink Portable Duo",
+      "sampling_rate": 100.0,
+      "description": "attention task, both eyes; a whole session (39 min) in which the ratio between the eyes drifts; downsampled, bad samples masked",
+      "id": "eyelink_04",
+      "format": "zoo-hdf5",
+      "file": "eyelink_04.h5",
+      "source_sha256": "a00c02773b96a7d399f1fd70c16e13419ce9aab186084b11bb98089a76a1c082",
+      "scope": "session",
+      "measure": "Pupil area (a.u.)",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "start": 4.5,
+      "end": 2314391.5,
+      "samples": 231440,
+      "file_id": 72773320,
+      "bytes": 1368557,
+      "sha256": "22491f3a2516bebc4d3cb1eff3bdf0cfc9fe364d23675342a8c6937cb303692b",
+      "url": "https://ndownloader.figshare.com/files/72773320",
+      "dataset": "artifact-recordings"
+    },
+    "eyelink_05": {
+      "tracker": "EyeLink Portable Duo",
+      "sampling_rate": 100.0,
+      "description": "attention task, both eyes; 29 min of a session in which the larger eye changes slowly; downsampled, bad samples masked",
+      "id": "eyelink_05",
+      "format": "zoo-hdf5",
+      "file": "eyelink_05.h5",
+      "source_sha256": "15561fd875da1d599a0f11f9a1eca4a6dc201158863f7872df1cd62b794edcb6",
+      "scope": "excerpt",
+      "measure": "Pupil area (a.u.)",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "start": 4.5,
+      "end": 1729994.5,
+      "samples": 173000,
+      "file_id": 72773323,
+      "bytes": 976137,
+      "sha256": "07de36c7d745811514d1d6b66f922fe5a2ea63b2bd13517b6458565b21cd7891",
+      "url": "https://ndownloader.figshare.com/files/72773323",
+      "dataset": "artifact-recordings"
+    },
+    "eyelink_06": {
+      "tracker": "EyeLink Portable Duo",
+      "sampling_rate": 100.0,
+      "description": "attention task, both eyes; the first 7 min of a session in which the larger eye switches twice; downsampled, bad samples masked",
+      "id": "eyelink_06",
+      "format": "zoo-hdf5",
+      "file": "eyelink_06.h5",
+      "source_sha256": "a84636a77356768cd9b0ee04f70cc058f915e0a9b20518617faa33b67622745b",
+      "scope": "excerpt",
+      "measure": "Pupil area (a.u.)",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "start": 4.5,
+      "end": 398494.5,
+      "samples": 39850,
+      "file_id": 72773329,
+      "bytes": 259803,
+      "sha256": "905bb2902a58df1493b45f7f85c3a3c03af70bb027240ba90d1d17f27c1fdfe0",
+      "url": "https://ndownloader.figshare.com/files/72773329",
+      "dataset": "artifact-recordings"
+    },
+    "eyelink_09": {
+      "tracker": "EyeLink",
+      "sampling_rate": 1000.0,
+      "description": "lighting study (n-back), both eyes; 7 min of a session in which only some blinks reopen slowly",
+      "id": "eyelink_09",
+      "format": "zoo-hdf5",
+      "file": "eyelink_09.h5",
+      "source_sha256": "fc72a001895dc55a059cea02c43644a3a11afd4bba497deb22869bccb141e19e",
+      "scope": "excerpt",
+      "measure": "Pupil area (a.u.)",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "start": 0.0,
+      "end": 420000.0,
+      "samples": 420001,
+      "file_id": 72773332,
+      "bytes": 1458679,
+      "sha256": "7ce7ac88593b5068e66bab42763e838c3e7a6301d1b609a2553b055d5172f6fc",
+      "url": "https://ndownloader.figshare.com/files/72773332",
+      "dataset": "artifact-recordings"
+    }
+  },
+  "specimens": [
+    {
+      "id": "B-001",
+      "animals": [
+        {
+          "id": "blink",
+          "role": "example"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_01",
+        "window_ms": [
+          35990.0,
+          36310.0
+        ],
+        "context_ms": 300
+      },
+      "featured": true,
+      "aliases": [
+        "PZ0101"
+      ],
+      "overlays": {
+        "standard": {
+          "label": "Cubic interpolation",
+          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "B-001-standard.csv",
+          "bytes": 22520,
+          "sha256": "f681284d00f7d430751ad4b7793e41118071f21daad3c324b786541698007909"
+        }
+      },
+      "description": "",
+      "recording": "eyelink_01",
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "blink",
+      "control": false,
+      "start": 35990.0,
+      "end": 36310.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "B-001.csv",
+      "bytes": 22508,
+      "sha256": "3210fc6175fee176da341c8257e946cbe1b61faf16c891e658e2af15a03602bf",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 920,
+      "missing": true
+    },
+    {
+      "id": "B-002",
+      "animals": [
+        {
+          "id": "blink",
+          "role": "example"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_01",
+        "window_ms": [
+          96070.0,
+          96400.0
+        ],
+        "context_ms": 300
+      },
+      "aliases": [
+        "PZ0102"
+      ],
+      "overlays": {
+        "standard": {
+          "label": "Cubic interpolation",
+          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "B-002-standard.csv",
+          "bytes": 23149,
+          "sha256": "13fd5b6953f98e110bd253bc174449ab485f76814ee12c9e8aed18f8fd590016"
+        }
+      },
+      "description": "",
+      "recording": "eyelink_01",
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "blink",
+      "control": false,
+      "start": 96070.0,
+      "end": 96400.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "B-002.csv",
+      "bytes": 22786,
+      "sha256": "c12b79b11a7dbdb1bbd0e216f18cbf54aed374425c6ab8307c1c7003b5874ff3",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 930,
+      "missing": true
+    },
+    {
+      "id": "B-003",
+      "animals": [
+        {
+          "id": "blink",
+          "role": "example"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_01",
+        "window_ms": [
+          111200.0,
+          111540.0
+        ],
+        "context_ms": 300
+      },
+      "aliases": [
+        "PZ0103"
+      ],
+      "overlays": {
+        "standard": {
+          "label": "Cubic interpolation",
+          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "B-003-standard.csv",
+          "bytes": 24168,
+          "sha256": "e407c125ce33cd04b6fa90890f664dc8608cec46cc17a2f121aa7bc3ff1bafb2"
+        }
+      },
+      "description": "",
+      "recording": "eyelink_01",
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "blink",
+      "control": false,
+      "start": 111200.0,
+      "end": 111540.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "B-003.csv",
+      "bytes": 23895,
+      "sha256": "dea6fc7c6ab9ab855a95aa0b25cb31ac1a56e0012dcbe72775fd5154c22a155f",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 940,
+      "missing": true
+    },
+    {
+      "id": "B-004",
+      "animals": [
+        {
+          "id": "blink",
+          "role": "example"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_01",
+        "window_ms": [
+          145050.0,
+          145420.0
+        ],
+        "context_ms": 300
+      },
+      "aliases": [
+        "PZ0104"
+      ],
+      "overlays": {
+        "standard": {
+          "label": "Cubic interpolation",
+          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "B-004-standard.csv",
+          "bytes": 25078,
+          "sha256": "8a5d40252b3aa2a8e77d7fb6465c76bdebab417052ac1e78e07005b52c50dc9c"
+        }
+      },
+      "description": "",
+      "recording": "eyelink_01",
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "blink",
+      "control": false,
+      "start": 145050.0,
+      "end": 145420.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "B-004.csv",
+      "bytes": 24519,
+      "sha256": "33a3ab75ecfa04537d8c65ca548f3fc1475fcaec3452530274f9385aabcb590e",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 970,
+      "missing": true
+    },
+    {
+      "id": "B-005",
+      "animals": [
+        {
+          "id": "blink",
+          "role": "example"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_01",
+        "window_ms": [
+          168290.0,
+          168660.0
+        ],
+        "context_ms": 300
+      },
+      "aliases": [
+        "PZ0105"
+      ],
+      "overlays": {
+        "standard": {
+          "label": "Cubic interpolation",
+          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "B-005-standard.csv",
+          "bytes": 25189,
+          "sha256": "edad66036758927cd9e4392693c458919effbceb6d124231e4e845d13b280ac0"
+        }
+      },
+      "description": "",
+      "recording": "eyelink_01",
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "blink",
+      "control": false,
+      "start": 168290.0,
+      "end": 168660.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "B-005.csv",
+      "bytes": 24208,
+      "sha256": "5e2e0770df6b584cdf4161363c10624e77f236e28c21b24f9d5407d22051047d",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 970,
+      "missing": true
+    },
+    {
+      "id": "B-006",
+      "animals": [
+        {
+          "id": "blink",
+          "role": "example"
+        },
+        {
+          "id": "slow-blink",
+          "role": "comparison"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_09",
+        "window_ms": [
+          32650.0,
+          33320.0
+        ],
+        "context_ms": 300
+      },
+      "aliases": [
+        "PZ0901"
+      ],
+      "overlays": {
+        "standard": {
+          "label": "Cubic interpolation",
+          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "B-006-standard.csv",
+          "bytes": 32060,
+          "sha256": "7fb54d9412369300a935a08447b28c964cf95d98ccbde0eafdacddc5784556aa"
+        },
+        "kink": {
+          "label": "Kink-extended + Kalman",
+          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "B-006-kink.csv",
+          "bytes": 31762,
+          "sha256": "9d2541035e9507a81e0f01c82825b6073c2849537a9cbc0061c0d0c9365c2667"
+        }
+      },
+      "description": "Fast recovery in this blink. Compare with windows 2, 3 and 6 in the same recording.",
+      "recording": "eyelink_09",
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "blink",
+      "control": true,
+      "start": 32650.0,
+      "end": 33320.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "B-006.csv",
+      "bytes": 30811,
+      "sha256": "8e5e14dc65f90795c5429a5dbf9a90dc962aa32748577c155ea2fe71520a5f84",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 1270,
+      "missing": true
+    },
+    {
+      "id": "B-007",
+      "animals": [
+        {
+          "id": "blink",
+          "role": "example"
+        },
+        {
+          "id": "slow-blink",
+          "role": "comparison"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_09",
+        "window_ms": [
+          231860.0,
+          232470.0
+        ],
+        "context_ms": 300
+      },
+      "aliases": [
+        "PZ0904"
+      ],
+      "overlays": {
+        "standard": {
+          "label": "Cubic interpolation",
+          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "B-007-standard.csv",
+          "bytes": 32602,
+          "sha256": "0b5e86cfd67577fb88a1b83512df771d650ce8f3bdf7ca4ca836f5995c06b81b"
+        },
+        "kink": {
+          "label": "Kink-extended + Kalman",
+          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "B-007-kink.csv",
+          "bytes": 32192,
+          "sha256": "7175b20606c8e4ed136504b6b291bb79876128552996cfc3207bd3df0625dd89"
+        }
+      },
+      "description": "Fast recovery in this blink. Compare with windows 2, 3 and 6 in the same recording.",
+      "recording": "eyelink_09",
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "blink",
+      "control": true,
+      "start": 231860.0,
+      "end": 232470.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "B-007.csv",
+      "bytes": 30413,
+      "sha256": "158226824bac9843c5dd2f4905320b8ba677fd0a7086cd387b0eafb35682197b",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 1210,
+      "missing": true
+    },
+    {
+      "id": "B-008",
+      "animals": [
+        {
+          "id": "blink",
+          "role": "example"
+        },
+        {
+          "id": "slow-blink",
+          "role": "comparison"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_09",
+        "window_ms": [
+          293660.0,
+          294420.0
+        ],
+        "context_ms": 300
+      },
+      "aliases": [
+        "PZ0905"
+      ],
+      "overlays": {
+        "standard": {
+          "label": "Cubic interpolation",
+          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "B-008-standard.csv",
+          "bytes": 41726,
+          "sha256": "059676c676afa0d9769937dc3047c1bb74b5bf3430ebdd33f5713c59f258b92d"
+        },
+        "kink": {
+          "label": "Kink-extended + Kalman",
+          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "B-008-kink.csv",
+          "bytes": 41681,
+          "sha256": "f26f5ff61876f9a58c4e1f34418e3397857b8dc8fc23fc629c840c5ea48532fd"
+        }
+      },
+      "description": "Fast recovery in this blink. Compare with windows 2, 3 and 6 in the same recording.",
+      "recording": "eyelink_09",
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "blink",
+      "control": true,
+      "start": 293660.0,
+      "end": 294420.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "B-008.csv",
+      "bytes": 40329,
+      "sha256": "8572c262d79d072592249f165e08d333650e8deadd90d53f36460afa1b4ad62a",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 1361,
+      "missing": true
+    },
+    {
+      "id": "C-001",
+      "animals": [
+        {
+          "id": "comb",
+          "role": "example"
+        }
+      ],
+      "eye": "right",
+      "source": {
+        "recording": "artifact-recordings/eyelink_03",
+        "window_ms": [
+          163790.0,
+          164750.0
+        ],
+        "context_ms": 300
+      },
+      "featured": true,
+      "aliases": [
+        "PZ0301"
+      ],
+      "overlays": {
+        "masked": {
+          "label": "After masking",
+          "description": "Samples left after masking off-screen gaze (8 ms margin) and comb dips (15 ms wide, 3 % deep, 2 ms margin) in pypillometry. Hide the measured trace to see what remains.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "C-001-masked.csv",
+          "bytes": 29736,
+          "sha256": "1598a9f2c3102f6674caf0b351ec62020c92da796a038370437e1ec5c1b81b99"
+        }
+      },
+      "channels": {
+        "gaze_x_right": {
+          "label": "Gaze x (right)",
+          "unit": "px (screen 1920 \u00d7 1200)"
+        },
+        "gaze_y_right": {
+          "label": "Gaze y (right)",
+          "unit": "px (screen 1920 \u00d7 1200)"
+        }
+      },
+      "description": "",
+      "recording": "eyelink_03",
+      "events": [],
+      "views": [],
+      "signature": "comb",
+      "control": false,
+      "start": 163790.0,
+      "end": 164750.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "C-001.csv",
+      "bytes": 48813,
+      "sha256": "90d90c495f148b2bc15782a1841b5e62bd7f659724012d929930c4de27f659b6",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 1560,
+      "missing": true
+    },
+    {
+      "id": "C-002",
+      "animals": [
+        {
+          "id": "comb",
+          "role": "example"
+        }
+      ],
+      "eye": "right",
+      "source": {
+        "recording": "artifact-recordings/eyelink_03",
+        "window_ms": [
+          167620.0,
+          168420.0
+        ],
+        "context_ms": 300
+      },
+      "aliases": [
+        "PZ0302"
+      ],
+      "overlays": {
+        "masked": {
+          "label": "After masking",
+          "description": "Samples left after masking off-screen gaze (8 ms margin) and comb dips (15 ms wide, 3 % deep, 2 ms margin) in pypillometry. Hide the measured trace to see what remains.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "C-002-masked.csv",
+          "bytes": 26926,
+          "sha256": "e88b789a48b5c5c707bc9f6552364a2fec4edf3d0b3ce9d64c7bd20044c5813a"
+        }
+      },
+      "channels": {
+        "gaze_x_right": {
+          "label": "Gaze x (right)",
+          "unit": "px (screen 1920 \u00d7 1200)"
+        },
+        "gaze_y_right": {
+          "label": "Gaze y (right)",
+          "unit": "px (screen 1920 \u00d7 1200)"
+        }
+      },
+      "description": "",
+      "recording": "eyelink_03",
+      "events": [],
+      "views": [],
+      "signature": "comb",
+      "control": false,
+      "start": 167620.0,
+      "end": 168420.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "C-002.csv",
+      "bytes": 45560,
+      "sha256": "23edb027ca70e5f9a1f1e562f2e21651e630d1519909025ed18dfc67ef80ddcb",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 1400,
+      "missing": true
+    },
+    {
+      "id": "C-003",
+      "animals": [
+        {
+          "id": "comb",
+          "role": "example"
+        }
+      ],
+      "eye": "right",
+      "source": {
+        "recording": "artifact-recordings/eyelink_03",
+        "window_ms": [
+          176860.0,
+          178110.0
+        ],
+        "context_ms": 300
+      },
+      "aliases": [
+        "PZ0303"
+      ],
+      "overlays": {
+        "masked": {
+          "label": "After masking",
+          "description": "Samples left after masking off-screen gaze (8 ms margin) and comb dips (15 ms wide, 3 % deep, 2 ms margin) in pypillometry. Hide the measured trace to see what remains.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "C-003-masked.csv",
+          "bytes": 33866,
+          "sha256": "ed436d897ff8d6e95cf3596fedf8a579ce49cb3a38c2545873762116eeebedca"
+        }
+      },
+      "channels": {
+        "gaze_x_right": {
+          "label": "Gaze x (right)",
+          "unit": "px (screen 1920 \u00d7 1200)"
+        },
+        "gaze_y_right": {
+          "label": "Gaze y (right)",
+          "unit": "px (screen 1920 \u00d7 1200)"
+        }
+      },
+      "description": "",
+      "recording": "eyelink_03",
+      "events": [],
+      "views": [],
+      "signature": "comb",
+      "control": false,
+      "start": 176860.0,
+      "end": 178110.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "C-003.csv",
+      "bytes": 52620,
+      "sha256": "fc2bbab0790732047e3f1d1752337da1141c47e0e6fb9f5fdee558a12c0a98d3",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 1850,
+      "missing": true
+    },
+    {
+      "id": "C-004",
+      "animals": [
+        {
+          "id": "comb",
+          "role": "example"
+        }
+      ],
+      "eye": "right",
+      "source": {
+        "recording": "artifact-recordings/eyelink_03",
+        "window_ms": [
+          178500.0,
+          179500.0
+        ],
+        "context_ms": 300
+      },
+      "aliases": [
+        "PZ0304"
+      ],
+      "overlays": {
+        "masked": {
+          "label": "After masking",
+          "description": "Samples left after masking off-screen gaze (8 ms margin) and comb dips (15 ms wide, 3 % deep, 2 ms margin) in pypillometry. Hide the measured trace to see what remains.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "C-004-masked.csv",
+          "bytes": 29871,
+          "sha256": "7cd4bc5559e2a1625078c1ea1cd9f31386418bbb5e345bd69ec98e840d6820a1"
+        }
+      },
+      "channels": {
+        "gaze_x_right": {
+          "label": "Gaze x (right)",
+          "unit": "px (screen 1920 \u00d7 1200)"
+        },
+        "gaze_y_right": {
+          "label": "Gaze y (right)",
+          "unit": "px (screen 1920 \u00d7 1200)"
+        }
+      },
+      "description": "",
+      "recording": "eyelink_03",
+      "events": [],
+      "views": [],
+      "signature": "comb",
+      "control": false,
+      "start": 178500.0,
+      "end": 179500.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "C-004.csv",
+      "bytes": 51122,
+      "sha256": "e916719a2cb6cc0100b69a0c71039b882ac76a316af8003f289466af213810ed",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 1600,
+      "missing": true
+    },
+    {
+      "id": "C-005",
+      "animals": [
+        {
+          "id": "comb",
+          "role": "example"
+        }
+      ],
+      "eye": "right",
+      "source": {
+        "recording": "artifact-recordings/eyelink_03",
+        "window_ms": [
+          306630.0,
+          307400.0
+        ],
+        "context_ms": 300
+      },
+      "aliases": [
+        "PZ0305"
+      ],
+      "overlays": {
+        "masked": {
+          "label": "After masking",
+          "description": "Samples left after masking off-screen gaze (8 ms margin) and comb dips (15 ms wide, 3 % deep, 2 ms margin) in pypillometry. Hide the measured trace to see what remains.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "C-005-masked.csv",
+          "bytes": 25516,
+          "sha256": "b8fe64fadfffcb1975c6b626ec6d7192ed9780ba095058b2d2af5fd8d210ad73"
+        }
+      },
+      "channels": {
+        "gaze_x_right": {
+          "label": "Gaze x (right)",
+          "unit": "px (screen 1920 \u00d7 1200)"
+        },
+        "gaze_y_right": {
+          "label": "Gaze y (right)",
+          "unit": "px (screen 1920 \u00d7 1200)"
+        }
+      },
+      "description": "",
+      "recording": "eyelink_03",
+      "events": [],
+      "views": [],
+      "signature": "comb",
+      "control": false,
+      "start": 306630.0,
+      "end": 307400.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "C-005.csv",
+      "bytes": 41867,
+      "sha256": "8fcd88c8645b99cc8316aac9726e64bddceddbaeb1c70e18c6f79879a3b8a216",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 1370,
+      "missing": true
+    },
+    {
+      "id": "ERD-001",
+      "animals": [
+        {
+          "id": "eye-ratio-drift",
+          "role": "example"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_04",
+        "window_ms": [
+          60000.0,
+          120000.0
+        ],
+        "context_ms": 0
+      },
+      "aliases": [
+        "PZ0401"
+      ],
+      "description": "",
+      "recording": "eyelink_04",
+      "overlays": {},
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "eye-ratio-drift",
+      "control": false,
+      "start": 60000.0,
+      "end": 120000.0,
+      "pad": 0,
+      "measure": "Pupil area (a.u.)",
+      "file": "ERD-001.csv",
+      "bytes": 144074,
+      "sha256": "67feea6e77d91a51a27c343db0d9747febfcd43807ffc1463c3c85bd341b2405",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 6000,
+      "missing": true
+    },
+    {
+      "id": "ERD-002",
+      "animals": [
+        {
+          "id": "eye-ratio-drift",
+          "role": "example"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_04",
+        "window_ms": [
+          2134400.0,
+          2214400.0
+        ],
+        "context_ms": 0
+      },
+      "aliases": [
+        "PZ0402"
+      ],
+      "description": "",
+      "recording": "eyelink_04",
+      "overlays": {},
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "eye-ratio-drift",
+      "control": false,
+      "start": 2134400.0,
+      "end": 2214400.0,
+      "pad": 0,
+      "measure": "Pupil area (a.u.)",
+      "file": "ERD-002.csv",
+      "bytes": 201222,
+      "sha256": "dc568c0cd5d26cf511ee72a41bee1c2f86c2bb1f79a7101cbb5a16f5e70b5961",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 8000,
+      "missing": true
+    },
+    {
+      "id": "ERD-003",
+      "animals": [
+        {
+          "id": "eye-ratio-drift",
+          "role": "example"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_05",
+        "window_ms": [
+          0.0,
+          180000.0
+        ],
+        "context_ms": 0
+      },
+      "featured": true,
+      "aliases": [
+        "PZ0501"
+      ],
+      "description": "",
+      "recording": "eyelink_05",
+      "overlays": {},
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "eye-ratio-drift",
+      "control": false,
+      "start": 0.0,
+      "end": 180000.0,
+      "pad": 0,
+      "measure": "Pupil area (a.u.)",
+      "file": "ERD-003.csv",
+      "bytes": 450932,
+      "sha256": "9c04716228b0a01e4d6edabeb85a9baa2924db6f88976248fa1b58c35c8f6162",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 18000,
+      "missing": true
+    },
+    {
+      "id": "ERD-004",
+      "animals": [
+        {
+          "id": "eye-ratio-drift",
+          "role": "example"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_05",
+        "window_ms": [
+          1550000.0,
+          1730000.0
+        ],
+        "context_ms": 0
+      },
+      "aliases": [
+        "PZ0502"
+      ],
+      "description": "",
+      "recording": "eyelink_05",
+      "overlays": {},
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "eye-ratio-drift",
+      "control": false,
+      "start": 1550000.0,
+      "end": 1730000.0,
+      "pad": 0,
+      "measure": "Pupil area (a.u.)",
+      "file": "ERD-004.csv",
+      "bytes": 449048,
+      "sha256": "aeacbaa6a6458f456be5864933c6c0bd61364b1d7df212da689f3bb6f5bbf702",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 18000,
+      "missing": true
+    },
+    {
+      "id": "ERD-005",
+      "animals": [
+        {
+          "id": "eye-ratio-drift",
+          "role": "example"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_06",
+        "window_ms": [
+          69000.0,
+          89000.0
+        ],
+        "context_ms": 0
+      },
+      "aliases": [
+        "PZ0601"
+      ],
+      "description": "",
+      "recording": "eyelink_06",
+      "overlays": {},
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "eye-ratio-drift",
+      "control": false,
+      "start": 69000.0,
+      "end": 89000.0,
+      "pad": 0,
+      "measure": "Pupil area (a.u.)",
+      "file": "ERD-005.csv",
+      "bytes": 47140,
+      "sha256": "3e06b7327fded62054d2a700ddafc1b1e107bbfe2b786ccfdcdc54ee21483158",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 2000,
+      "missing": true
+    },
+    {
+      "id": "ERD-006",
+      "animals": [
+        {
+          "id": "eye-ratio-drift",
+          "role": "example"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_06",
+        "window_ms": [
+          135000.0,
+          155000.0
+        ],
+        "context_ms": 0
+      },
+      "aliases": [
+        "PZ0602"
+      ],
+      "description": "",
+      "recording": "eyelink_06",
+      "overlays": {},
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "eye-ratio-drift",
+      "control": false,
+      "start": 135000.0,
+      "end": 155000.0,
+      "pad": 0,
+      "measure": "Pupil area (a.u.)",
+      "file": "ERD-006.csv",
+      "bytes": 48181,
+      "sha256": "b864644d7ad489c1fa4b1179fc2cb67e1842f0fc524069fb1aec8b6f4cc35878",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 2000,
+      "missing": true
+    },
+    {
+      "id": "SB-001",
+      "animals": [
+        {
+          "id": "slow-blink",
+          "role": "example"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_02",
+        "window_ms": [
+          2990.0,
+          3800.0
+        ],
+        "context_ms": 300
+      },
+      "featured": true,
+      "aliases": [
+        "PZ0201"
+      ],
+      "overlays": {
+        "standard": {
+          "label": "Cubic interpolation",
+          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "SB-001-standard.csv",
+          "bytes": 30909,
+          "sha256": "ef58864c0c7c523e41903de0b8aa6aed7d9c38180c05c6ecda22651cdbf6dc42"
+        },
+        "kink": {
+          "label": "Kink-extended + Kalman",
+          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "SB-001-kink.csv",
+          "bytes": 30664,
+          "sha256": "18947e95d474f70c83c21b01e6199d28e009ce9996c3329c2262eb3387c07723"
+        }
+      },
+      "description": "",
+      "recording": "eyelink_02",
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "slow-blink",
+      "control": false,
+      "start": 2990.0,
+      "end": 3800.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "SB-001.csv",
+      "bytes": 30589,
+      "sha256": "0df3719d87496413865b2fd9e6ce12659988815414a20308fd3e1b601664fa5e",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 1410,
+      "missing": true
+    },
+    {
+      "id": "SB-002",
+      "animals": [
+        {
+          "id": "slow-blink",
+          "role": "example"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_02",
+        "window_ms": [
+          8400.0,
+          9160.0
+        ],
+        "context_ms": 300
+      },
+      "aliases": [
+        "PZ0202"
+      ],
+      "overlays": {
+        "standard": {
+          "label": "Cubic interpolation",
+          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "SB-002-standard.csv",
+          "bytes": 29576,
+          "sha256": "a88af0d9f7dd2eb8f428adcd18924d377e7f8bbe9af4a6c20ba28d8755d34b97"
+        },
+        "kink": {
+          "label": "Kink-extended + Kalman",
+          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "SB-002-kink.csv",
+          "bytes": 29271,
+          "sha256": "6b68587fe9c9b3d88c7fb2121e8c66465cf56b55225bf6580eae63bd27d85342"
+        }
+      },
+      "description": "",
+      "recording": "eyelink_02",
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "slow-blink",
+      "control": false,
+      "start": 8400.0,
+      "end": 9160.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "SB-002.csv",
+      "bytes": 29779,
+      "sha256": "f1addde31cffc89a612b8c31595ed88ac9babe67103592bd42b67099ed228d39",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 1360,
+      "missing": true
+    },
+    {
+      "id": "SB-003",
+      "animals": [
+        {
+          "id": "slow-blink",
+          "role": "example"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_02",
+        "window_ms": [
+          19450.0,
+          20230.0
+        ],
+        "context_ms": 300
+      },
+      "aliases": [
+        "PZ0203"
+      ],
+      "overlays": {
+        "standard": {
+          "label": "Cubic interpolation",
+          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "SB-003-standard.csv",
+          "bytes": 31445,
+          "sha256": "86050cb42cffad21e146ed607874ad46a306513959cec63499027200a131eba5"
+        },
+        "kink": {
+          "label": "Kink-extended + Kalman",
+          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "SB-003-kink.csv",
+          "bytes": 31301,
+          "sha256": "8270cb1327f0e479afcf3e184006f883a68350ff36640301b0258a4eca1ff55b"
+        }
+      },
+      "description": "",
+      "recording": "eyelink_02",
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "slow-blink",
+      "control": false,
+      "start": 19450.0,
+      "end": 20230.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "SB-003.csv",
+      "bytes": 31204,
+      "sha256": "99c01f5935250fec613350356932e428fdf21933494095306850ad5d57526702",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 1380,
+      "missing": true
+    },
+    {
+      "id": "SB-004",
+      "animals": [
+        {
+          "id": "slow-blink",
+          "role": "example"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_02",
+        "window_ms": [
+          42270.0,
+          43070.0
+        ],
+        "context_ms": 300
+      },
+      "aliases": [
+        "PZ0204"
+      ],
+      "overlays": {
+        "standard": {
+          "label": "Cubic interpolation",
+          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "SB-004-standard.csv",
+          "bytes": 32412,
+          "sha256": "2a88ac73a100c4c184b98fca8c9c00d6983df0c9ae1672c1c4a064cc71970f73"
+        },
+        "kink": {
+          "label": "Kink-extended + Kalman",
+          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "SB-004-kink.csv",
+          "bytes": 32195,
+          "sha256": "3925cbcae62839a0ac0e65ffe226ec077519c3f6c4f615c60538554b40dd1bfa"
+        }
+      },
+      "description": "",
+      "recording": "eyelink_02",
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "slow-blink",
+      "control": false,
+      "start": 42270.0,
+      "end": 43070.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "SB-004.csv",
+      "bytes": 31669,
+      "sha256": "733ab3d6b483c1505c5ccbe51186ead965fb399d84c9ff0614cc25ae3c320488",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 1400,
+      "missing": true
+    },
+    {
+      "id": "SB-005",
+      "animals": [
+        {
+          "id": "slow-blink",
+          "role": "example"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_02",
+        "window_ms": [
+          53690.0,
+          54460.0
+        ],
+        "context_ms": 300
+      },
+      "aliases": [
+        "PZ0205"
+      ],
+      "overlays": {
+        "standard": {
+          "label": "Cubic interpolation",
+          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "SB-005-standard.csv",
+          "bytes": 31905,
+          "sha256": "9570ad4ea697053cd34dc69d957b80a93a74d7d56bda58d32f3eddb1187bc6e8"
+        },
+        "kink": {
+          "label": "Kink-extended + Kalman",
+          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "SB-005-kink.csv",
+          "bytes": 31157,
+          "sha256": "36be10a4962dbf08c1f05f717d36593237917c68993ffefb413d823687b015bd"
+        }
+      },
+      "description": "",
+      "recording": "eyelink_02",
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "slow-blink",
+      "control": false,
+      "start": 53690.0,
+      "end": 54460.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "SB-005.csv",
+      "bytes": 30914,
+      "sha256": "817bcfaaca2eddc18d33202be15b1b011af62bf590ead8fa77943b53c01e0380",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 1370,
+      "missing": true
+    },
+    {
+      "id": "SB-006",
+      "animals": [
+        {
+          "id": "slow-blink",
+          "role": "example"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_09",
+        "window_ms": [
+          71400.0,
+          72160.0
+        ],
+        "context_ms": 300
+      },
+      "aliases": [
+        "PZ0902"
+      ],
+      "overlays": {
+        "standard": {
+          "label": "Cubic interpolation",
+          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "SB-006-standard.csv",
+          "bytes": 33801,
+          "sha256": "eb077d11b664f4fe66da6c4185617c0ec4538de8b09a8721c062a8e104c6fc0b"
+        },
+        "kink": {
+          "label": "Kink-extended + Kalman",
+          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "SB-006-kink.csv",
+          "bytes": 35121,
+          "sha256": "a3cad8c3bffcac1ada2b072e6bdd6ff52674a7c57e9343d2d5720fe4abdb7796"
+        }
+      },
+      "description": "",
+      "recording": "eyelink_09",
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "slow-blink",
+      "control": false,
+      "start": 71400.0,
+      "end": 72160.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "SB-006.csv",
+      "bytes": 32889,
+      "sha256": "f770d9e813fee6eb29bca0f624a37b9db3955fc2791ee46cd57f57728ccac1ba",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 1360,
+      "missing": true
+    },
+    {
+      "id": "SB-007",
+      "animals": [
+        {
+          "id": "slow-blink",
+          "role": "example"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_09",
+        "window_ms": [
+          121200.0,
+          122200.0
+        ],
+        "context_ms": 300
+      },
+      "aliases": [
+        "PZ0903"
+      ],
+      "overlays": {
+        "standard": {
+          "label": "Cubic interpolation",
+          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "SB-007-standard.csv",
+          "bytes": 44428,
+          "sha256": "f1560a9db67f40db6a2e4cb18c6a2d5ca5792a9d3601a5c96457699e6c833169"
+        },
+        "kink": {
+          "label": "Kink-extended + Kalman",
+          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "SB-007-kink.csv",
+          "bytes": 43977,
+          "sha256": "551cad735d126ebe6152cc724b9b5824a78916e1ea1f213ac6baf80310180441"
+        }
+      },
+      "description": "",
+      "recording": "eyelink_09",
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "slow-blink",
+      "control": false,
+      "start": 121200.0,
+      "end": 122200.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "SB-007.csv",
+      "bytes": 37245,
+      "sha256": "843f93ba87bade963bf108477da9c8ed81882c8a703bac97c6f3e3d85051c8ef",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 1600,
+      "missing": true
+    },
+    {
+      "id": "SB-008",
+      "animals": [
+        {
+          "id": "slow-blink",
+          "role": "example"
+        }
+      ],
+      "eye": "both",
+      "source": {
+        "recording": "artifact-recordings/eyelink_09",
+        "window_ms": [
+          368650.0,
+          369400.0
+        ],
+        "context_ms": 300
+      },
+      "aliases": [
+        "PZ0906"
+      ],
+      "overlays": {
+        "standard": {
+          "label": "Cubic interpolation",
+          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "SB-008-standard.csv",
+          "bytes": 35830,
+          "sha256": "79ddd87c08b2bd560b34d2460419095637a65db4b95f693c76fe503499d3aaf3"
+        },
+        "kink": {
+          "label": "Kink-extended + Kalman",
+          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
+          "link": "https://ihrke.github.io/pypillometry/",
+          "file": "SB-008-kink.csv",
+          "bytes": 36412,
+          "sha256": "7f4487880f8d31d76761afb2f7a0b004d522ae1451fd293b2527a89bf8fd5108"
+        }
+      },
+      "description": "",
+      "recording": "eyelink_09",
+      "channels": {},
+      "events": [],
+      "views": [],
+      "signature": "slow-blink",
+      "control": false,
+      "start": 368650.0,
+      "end": 369400.0,
+      "pad": 300,
+      "measure": "Pupil area (a.u.)",
+      "file": "SB-008.csv",
+      "bytes": 33637,
+      "sha256": "e5439c899a743e5b8f993230c707d0527947b10474c4c2699397eb006b42adc0",
+      "kind": "trace",
+      "eyes": [
+        "left",
+        "right"
+      ],
+      "samples": 1350,
+      "missing": true
+    }
+  ]
+}

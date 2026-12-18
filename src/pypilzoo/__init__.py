@@ -1,0 +1,19 @@
+"""Load the specimens and recordings of the Pupil Zoo.
+
+The Pupil Zoo (https://cogneuro-uit.github.io/pupil-zoo/) is a visual field
+guide to artifacts in pupillometry data. This package reads its catalog,
+downloads and checks its files, and hands them to pandas or pypillometry.
+
+>>> import pypilzoo as pz
+>>> pz.animals()                           # doctest: +SKIP
+>>> d = pz.specimen("C-002").to_pypillometry()  # doctest: +SKIP
+"""
+__version__ = "0.1.0"
+
+from ._catalog import SITE, catalog, set_site, site_url
+from ._files import cache_dir
+from ._trace import Trace
+from ._zoo import animals, example, overlay, plot, recording, recordings, specimen, specimens
+
+__all__ = ["SITE", "Trace", "animals", "cache_dir", "catalog", "example", "overlay", "plot",
+           "recording", "recordings", "set_site", "site_url", "specimen", "specimens"]
