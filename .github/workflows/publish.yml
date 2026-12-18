@@ -1,0 +1,47 @@
+# Build the package and upload it to PyPI when a GitHub release is published.
+#
+# Before creating the release, set __version__ in src/pypilzoo/__init__.py to
+# the tag without the "v" (tag v0.1 for version 0.1); the workflow fails if
+# they differ. Running the workflow manually builds and checks the package
+# without uploading it.
+
+name: Upload Python Package
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Install build tools
+        run: python -m pip install --upgrade pip build twine
+      - name: Build
+        run: python -m build
+      - name: Check that the release tag matches the version
+        if: github.event_name == 'release'
+        run: |
+          version=$(python -c "import pathlib, re; print(re.search(r'__version__ = \"(.+)\"', pathlib.Path('src/pypilzoo/__init__.py').read_text())[1])")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Version v$version does not match the release tag $GITHUB_REF_NAME"
+            exit 1
+          fi
+      - name: Check package metadata
+        run: twine check --strict dist/*
+      - name: Install and import the wheel
+        run: |
+          pip install dist/*.whl
+          cd /tmp
+          python -c "import pypilzoo as pz; print(pz.__version__, len(pz.catalog()['specimens']))"
+      - name: Upload to PyPI
+        if: github.event_name == 'release'
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
+        run: twine upload dist/*

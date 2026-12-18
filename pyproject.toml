@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pypilzoo"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Load the specimens and recordings of the Pupil Zoo, a field guide to pupillometry artifacts"
 readme = "README.md"
 license = "MIT"
@@ -23,3 +23,6 @@ Source = "https://github.com/cogneuro-uit/pypilzoo"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.hatch.version]
+path = "src/pypilzoo/__init__.py"

@@ -8,7 +8,7 @@ downloads and checks its files, and hands them to pandas or pypillometry.
 >>> pz.animals()                           # doctest: +SKIP
 >>> d = pz.specimen("C-002").to_pypillometry()  # doctest: +SKIP
 """
-__version__ = "0.1.0"
+__version__ = "0.1"
 
 from ._catalog import SITE, catalog, set_site, site_url
 from ._files import cache_dir
