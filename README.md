@@ -4,7 +4,7 @@ Load the specimens and recordings of the [Pupil Zoo](https://cogneuro-uit.github
 a visual field guide to artifacts in pupillometry data.
 
 ```sh
-pip install "pypilzoo[pypillometry,plot]"
+pip install "pypilzoo[plot]"
 ```
 
 ```python
@@ -15,10 +15,11 @@ pz.specimens("comb")              # the specimens of one artifact
 pz.plot("comb")                   # one panel per specimen
 
 c = pz.specimen("C-002")          # samples as a pandas DataFrame in c.data
-d = c.to_pypillometry()           # or as a pypillometry EyeData object
+c.pupil("right")                  # invalid samples as NaN
 
-rec = pz.example("comb")          # the whole recording with the comb windows
-d, iv = rec.to_pypillometry(), rec.intervals()
+rec = pz.example("comb")          # the whole recording
+rec.windows                       # the comb windows in it (ms)
+rec.events, rec.setup, rec.units  # markers, setup values and column units
 ```
 
 Files are downloaded once, checked against the zoo's checksums and kept in
@@ -27,7 +28,9 @@ from the website. Offline, the last copy or the one included in the package
 is used. `pz.set_site("path/to/_site")` reads a local build of the zoo.
 
 Each `Trace` has `data` with `time_ms`, `pupil_<eye>` and `valid_<eye>`
-(1 = observed and unmasked), plus extra columns such as gaze. `pupil(eye)`
+(1 = observed and unmasked), plus extra columns such as gaze or luminance.
+Recordings can also carry events and setup values such as the screen size.
+`pupil(eye)`
 gives the pupil with invalid samples as NaN.
 
 ## License

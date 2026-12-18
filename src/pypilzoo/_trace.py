@@ -54,36 +54,20 @@ class Trace:
         """Pupil size of `eye`, NaN where the sample is not valid."""
         return self.data[f"pupil_{eye}"].where(self.data[f"valid_{eye}"] == 1)
 
-    def to_pypillometry(self, name=None, **kwargs):
-        """The trace as a :class:`pypillometry.EyeData` object.
+    @property
+    def events(self):
+        """Markers such as stimulus onsets: ``time_ms`` and ``label``."""
+        return pd.DataFrame(self.info.get("events") or [], columns=["time_ms", "label"])
 
-        Invalid samples are masked. Gaze columns ``gaze_x_<eye>`` and
-        ``gaze_y_<eye>``, when both are there, become the eye's x and y. Further keyword arguments,
-        e.g. ``experimental_setup``, are passed to ``EyeData``.
-        """
-        try:
-            import pypillometry as pp
-        except ImportError as error:
-            raise ImportError("Install pypillometry: pip install 'pypilzoo[pypillometry]'") from error
-        signals = {}
-        for eye in self.eyes:
-            signals[f"{eye}_pupil"] = self.pupil(eye).to_numpy(float)
-            if {f"gaze_x_{eye}", f"gaze_y_{eye}"} <= set(self.data):
-                for axis in "xy":
-                    signals[f"{eye}_{axis}"] = self.data[f"gaze_{axis}_{eye}"].to_numpy(float)
-        events = self.info.get("events") or []
-        if events:
-            signals.update(event_onsets=np.array([e["time_ms"] for e in events], float),
-                           event_labels=np.array([e["label"] for e in events]))
-        return pp.EyeData(time=self.data.time_ms.to_numpy(float), sampling_rate=self.sampling_rate,
-                          name=name or self.id, **signals, **kwargs)
+    @property
+    def setup(self):
+        """Values describing the recording setup, e.g. the screen size: name -> value and unit."""
+        return self.info.get("setup") or {}
 
-    def intervals(self, label=None):
-        """The windows as :class:`pypillometry.Intervals` (ms), e.g. for ``pp.view(d, marks=...)``."""
-        import pypillometry as pp
-        animals = self.windows.animal.dropna().unique()
-        return pp.Intervals(list(zip(self.windows.start, self.windows.end)), units="ms",
-                            label=label or (animals[0] if len(animals) == 1 else self.id))
+    @property
+    def units(self):
+        """Units of the extra columns, e.g. ``{"gaze_x_right": "px"}``."""
+        return self.info.get("units") or {c: ch["unit"] for c, ch in (self.info.get("channels") or {}).items()}
 
     def plot(self, eyes=None, ratio=False, ax=None):
         """Pupil size over time in seconds, with the windows shaded."""

@@ -28,6 +28,14 @@ def site(tmp_path, monkeypatch):
             valid = np.ones(time.size, np.int8)
             valid[200:230] = 0
             samples[f"pupil_{eye}"], samples[f"valid_{eye}"] = pupil, valid
+        samples["luminance"] = np.linspace(10, 20, time.size)
+        samples["luminance"].attrs["unit"] = "cd/m2"
+        h5["events/time_ms"] = [1000.0, 5000.0]
+        h5["events/label"] = [b"start", b"probe"]
+        h5["setup/screen_resolution"] = [1920, 1200]
+        h5["setup/screen_resolution"].attrs["unit"] = "px"
+        h5["setup/physical_screen_size"] = [520.0, 330.0]
+        h5["setup/physical_screen_size"].attrs["unit"] = "mm"
     rows = [f"{t},{400 - (2000 <= t < 2300) * 300},{int(not 2000 <= t < 2300)},{t / 10},540"
             for t in time[150:270]]
     (data / "B-001.csv").write_text("time_ms,pupil_left,valid_left,gaze_x_left,gaze_y_left\n"

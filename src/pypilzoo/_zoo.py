@@ -51,10 +51,31 @@ def recording(rid):
     if rid not in _recordings:
         if entry["format"] != "zoo-hdf5":
             raise NotImplementedError(f"pypilzoo cannot read {entry['format']} yet")
-        with h5py.File(fetch(entry["url"], entry, f"recordings/{entry['dataset']}")) as h5:
-            _recordings[rid] = pd.DataFrame({k: v[:] for k, v in h5["samples"].items()})
+        _recordings[rid] = read_zoo_hdf5(fetch(entry["url"], entry, f"recordings/{entry['dataset']}"))
+    data, extra = _recordings[rid]
     inside = [s for s in catalog()["specimens"] if s["recording"] == rid]
-    return Trace(rid, _recordings[rid].copy(), entry, _windows(inside))
+    return Trace(rid, data.copy(), dict(entry, **extra), _windows(inside))
+
+
+def read_zoo_hdf5(path):
+    """Samples, and the events, setup and column units of a zoo HDF5 file."""
+    def text(value):
+        return value.decode() if isinstance(value, bytes) else str(value)
+
+    def plain(value):
+        return value.tolist() if hasattr(value, "tolist") else value
+
+    with h5py.File(path) as h5:
+        samples = h5["samples"]
+        data = pd.DataFrame({k: v[:] for k, v in samples.items()})
+        extra = dict(units={k: text(v.attrs["unit"]) for k, v in samples.items() if "unit" in v.attrs})
+        if "events" in h5:
+            extra["events"] = [dict(time_ms=float(t), label=text(label))
+                               for t, label in zip(h5["events/time_ms"][:], h5["events/label"][:])]
+        if "setup" in h5:
+            extra["setup"] = {k: dict(value=plain(v[()]), unit=plain(v.attrs.get("unit")))
+                              for k, v in h5["setup"].items()}
+    return data, extra
 
 
 def specimen(sid, context=None):

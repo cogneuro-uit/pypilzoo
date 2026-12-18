@@ -2,11 +2,11 @@
 
 The Pupil Zoo (https://cogneuro-uit.github.io/pupil-zoo/) is a visual field
 guide to artifacts in pupillometry data. This package reads its catalog,
-downloads and checks its files, and hands them to pandas or pypillometry.
+downloads and checks its files, and returns them as pandas tables.
 
 >>> import pypilzoo as pz
 >>> pz.animals()                           # doctest: +SKIP
->>> d = pz.specimen("C-002").to_pypillometry()  # doctest: +SKIP
+>>> pz.specimen("C-002").data                # doctest: +SKIP
 """
 __version__ = "0.1"
 

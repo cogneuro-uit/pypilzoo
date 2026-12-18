@@ -67,11 +67,9 @@ def test_plot(site):
     assert len(pz.plot("drift").axes) == 1
 
 
-def test_to_pypillometry(site):
-    pytest.importorskip("pypillometry")
-    trace = pz.specimen("B-001")
-    d = trace.to_pypillometry()
-    assert d.data.mask["left_pupil"].sum() == 30
-    assert "left_x" in d.data and "left_y" in d.data
-    iv = trace.intervals()
-    assert iv.label == "blink" and len(iv) == 1
+def test_recording_extras(site):
+    trace = pz.recording("rec_01")
+    assert trace.channels == ["luminance"] and trace.units == {"luminance": "cd/m2"}
+    assert list(trace.events.label) == ["start", "probe"]
+    assert trace.setup["physical_screen_size"] == dict(value=[520.0, 330.0], unit="mm")
+    assert pz.specimen("B-001").events.empty
