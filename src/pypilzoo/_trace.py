@@ -86,3 +86,41 @@ class Trace:
         ax.set_ylabel("ratio" if ratio else self.info.get("measure", "pupil"))
         ax.set_title(self.id, loc="left", fontsize="medium")
         return ax
+
+    def report(self, folder=".", browser=True):
+        """Send this trace in as a specimen: write a zip and open a prefilled issue on the zoo.
+
+        Drag the zip into the issue form. See :func:`pypilzoo.draft_contribution`.
+
+        Parameters
+        ----------
+        folder : str or Path
+            where to write the zip
+        browser : bool
+            open the issue form in the web browser; the URL is printed as well
+
+        Returns
+        -------
+        Path
+            the zip
+        """
+        from ._contribute import report
+        return report(self, folder, browser)
+
+    def save(self, zoo, id):
+        """Write this trace as specimen `id` into a local checkout of the zoo.
+
+        Parameters
+        ----------
+        zoo : str or Path
+            the pupil-zoo repository
+        id : str
+            the new specimen's ID, e.g. ``"B-009"``
+
+        Returns
+        -------
+        Path
+            the specimen folder, ``collection/specimens/<id>``
+        """
+        from ._contribute import save
+        return save(self, zoo, id)
