@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import urljoin
 import warnings
 
-from ._files import cache_dir, open_url
+from ._files import data_dir, open_url
 
 SITE = "https://cogneuro-uit.github.io/pupil-zoo/"
 SCHEMA_VERSION = 3
@@ -38,7 +38,7 @@ def catalog():
     the public zoo is used. Without one, an OSError is raised.
     """
     if _state["catalog"] is None:
-        cached = cache_dir() / "catalog.json"
+        cached = data_dir() / "catalog.json"
         try:
             with open_url(site_url("data/catalog.json")) as response:
                 data = json.load(response)

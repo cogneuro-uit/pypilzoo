@@ -25,9 +25,11 @@ rec.events, rec.setup, rec.units  # markers, setup values and column units
 ```
 
 Files are downloaded once, checked against the zoo's checksums and kept in
-`~/.cache/pypilzoo` (set `PYPILZOO_CACHE` to change it). The catalog is read
-from the website. Offline, the last copy is used.
-`pz.set_site("path/to/_site")` reads a local build of the zoo.
+`~/.cache/pypilzoo`. The first download of a session says where it goes, later
+ones are logged. `pz.set_data_dir("data")` keeps them in another folder,
+`pz.set_data_dir(".")` in the current one. The catalog is read from the
+website. Offline, the last copy is used. `pz.set_site("path/to/_site")` reads
+a local build of the zoo.
 
 Each `Trace` has `data` with `time_ms`, `pupil_<eye>` and `valid_<eye>`
 (1 = observed and unmasked), plus extra columns such as gaze or luminance.

@@ -12,9 +12,9 @@ __version__ = "0.1"
 
 from ._catalog import SITE, catalog, set_site, site_url
 from ._contribute import draft_contribution
-from ._files import cache_dir
+from ._files import data_dir, set_data_dir
 from ._trace import Trace
 from ._zoo import animals, example, plot, recording, recordings, specimen, specimens
 
-__all__ = ["SITE", "Trace", "animals", "cache_dir", "catalog", "draft_contribution", "example", "plot",
-           "recording", "recordings", "set_site", "site_url", "specimen", "specimens"]
+__all__ = ["SITE", "Trace", "animals", "catalog", "data_dir", "draft_contribution", "example", "plot",
+           "recording", "recordings", "set_data_dir", "set_site", "site_url", "specimen", "specimens"]

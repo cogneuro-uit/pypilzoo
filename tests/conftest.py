@@ -16,7 +16,8 @@ def entry(path):
 
 @pytest.fixture
 def site(tmp_path, monkeypatch):
-    monkeypatch.setenv("PYPILZOO_CACHE", str(tmp_path / "cache"))
+    pz.set_data_dir(tmp_path / "data")
+    pz._files._state["announced"] = False
     data = tmp_path / "site/data"
     data.mkdir(parents=True)
     time = np.arange(0, 10000, 10.0)
@@ -64,3 +65,4 @@ def site(tmp_path, monkeypatch):
     pz._zoo._recordings.clear()
     yield tmp_path
     pz.set_site()
+    pz.set_data_dir()

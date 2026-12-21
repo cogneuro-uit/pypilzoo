@@ -43,7 +43,7 @@ def recording(rid):
     """A whole recording, with the windows of all its specimens.
 
     The file is downloaded once, checked against the catalog and kept in the
-    cache (see :func:`pypilzoo.cache_dir`).
+    data folder (see :func:`pypilzoo.set_data_dir`).
     """
     entry = catalog()["recordings"].get(rid)
     if entry is None:

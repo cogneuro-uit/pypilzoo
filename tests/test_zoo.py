@@ -30,18 +30,34 @@ def test_specimen_with_context(site):
 def test_recording_is_cached_and_checked(site):
     trace = pz.recording("rec_01")
     assert len(trace.data) == 1000 and list(trace.windows.id) == ["B-001", "D-001"]
-    cached = pz.cache_dir() / "recordings/test/rec_01.h5"
+    cached = pz.data_dir() / "recordings/test/rec_01.h5"
     assert cached.exists()
     pz._zoo._recordings.clear()
     cached.write_bytes(b"changed")
     assert len(pz.recording("rec_01").data) == 1000
 
 
+def test_downloads_are_announced(site, capsys, caplog):
+    pz.specimen("B-001")
+    assert f"B-001.csv (0.0 MB) to {pz.data_dir() / 'specimens'}" in capsys.readouterr().err
+    with caplog.at_level("INFO", logger="pypilzoo"):
+        pz.recording("rec_01")
+    assert "rec_01.h5" in caplog.text and not capsys.readouterr().err
+    pz.specimen("B-001")
+    assert "B-001" not in caplog.text
+
+
+def test_set_data_dir(site, tmp_path):
+    pz.set_data_dir(tmp_path / "elsewhere")
+    pz.specimen("B-001")
+    assert (tmp_path / "elsewhere/specimens/B-001.csv").exists()
+
+
 def test_checksum_mismatch(site):
     (site / "site/data/B-001.csv").write_text("time_ms\n0\n")
     with pytest.raises(OSError, match="checksum"):
         pz.specimen("B-001")
-    assert not list(pz.cache_dir().glob("specimens/*"))
+    assert not list(pz.data_dir().glob("specimens/*"))
 
 
 def test_example_keeps_the_artifact_windows(site):
@@ -50,8 +66,8 @@ def test_example_keeps_the_artifact_windows(site):
 
 
 def test_offline_uses_the_cached_catalog(site, tmp_path):
-    pz.cache_dir().mkdir(parents=True, exist_ok=True)
-    (pz.cache_dir() / "catalog.json").write_text((site / "site/data/catalog.json").read_text())
+    pz.data_dir().mkdir(parents=True, exist_ok=True)
+    (pz.data_dir() / "catalog.json").write_text((site / "site/data/catalog.json").read_text())
     pz.set_site(tmp_path / "missing")
     with pytest.warns(UserWarning, match="Could not read"):
         assert pz.catalog()["schema_version"] == 3
