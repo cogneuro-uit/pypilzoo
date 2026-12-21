@@ -33,6 +33,34 @@ Recordings can also carry events and setup values such as the screen size.
 `pupil(eye)`
 gives the pupil with invalid samples as NaN.
 
+## Contribute a specimen
+
+```python
+s = pz.draft_contribution(time_ms=t, left=pupil_l, right=pupil_r,   # numpy arrays
+                          window=("12.3 s", "12.9 s"), animal="blink",
+                          note="Only in the left eye", tracker="Tobii Spectrum",
+                          measure="Pupil diameter (mm)")
+s.plot()      # check what the zoo will show
+s.report()    # writes a zip and opens a prefilled issue on the zoo
+```
+
+Drag the zip into the issue form. Leave out `animal` if you are unsure what
+it is. Instead of the keywords, `data` takes any columns by name, such as a
+dict of arrays or a DataFrame with `time_ms`, `pupil_<eye>` and extra
+columns like `gaze_x_left`, or a trace from the zoo. All samples given are kept.
+
+Curators can write a draft straight into a checkout of the zoo, or read a zip
+from an issue and file it:
+
+```python
+pz.draft_contribution("contribution-20261221-101500.zip").save("../pupil-zoo", "B-009")
+pz.draft_contribution(pz.recording("eyelink_04"), window=(52100, 52800),
+                      animal="comb").save("../pupil-zoo", "C-006")
+```
+
+A draft taken from a zoo recording keeps `context` (300 ms) around the window
+and refers to the recording instead of standing alone.
+
 ## License
 
 MIT. The zoo's data carry their own licenses, listed on the website.
