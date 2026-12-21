@@ -18,9 +18,14 @@ def _samples(samples):
         if f"valid_{eye}" in samples:
             valid &= samples[f"valid_{eye}"].eq(1)
         samples[f"valid_{eye}"] = valid.astype(int)
-    first = ["time_ms"] + [f"{kind}_{eye}" for eye in eyes for kind in ("pupil", "valid")]
-    samples = samples[first + [c for c in samples if c not in first]]
-    return samples.sort_values("time_ms", ignore_index=True)
+    return _ordered(samples).sort_values("time_ms", ignore_index=True)
+
+
+def _ordered(samples):
+    """The columns in zoo order: time, pupil and validity per eye, then the rest."""
+    first = ["time_ms"] + [f"{kind}_{eye}" for eye in EYES for kind in ("pupil", "valid")]
+    first = [c for c in first if c in samples]
+    return samples[first + [c for c in samples if c not in first]]
 
 
 @dataclass

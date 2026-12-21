@@ -26,6 +26,16 @@ def open_url(url, timeout=30):
     return urlopen(Request(url, headers={"User-Agent": f"pypilzoo/{__version__}"}), timeout=timeout)
 
 
+def file_entry(path):
+    """``file``, ``bytes`` and ``sha256`` of `path`, as in the catalog and the dataset manifests."""
+    path = Path(path)
+    digest = hashlib.sha256()
+    with open(path, "rb") as source:
+        while chunk := source.read(1 << 20):
+            digest.update(chunk)
+    return dict(file=path.name, bytes=path.stat().st_size, sha256=digest.hexdigest())
+
+
 def local_path(entry, folder):
     """Where the local copy of a catalog `entry` is kept, whether it exists or not."""
     return data_dir() / folder / entry["file"]

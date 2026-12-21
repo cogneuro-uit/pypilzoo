@@ -1,7 +1,9 @@
+import numpy as np
 import pandas as pd
 import pytest
 
 import pypilzoo as pz
+from conftest import entry
 
 
 def test_tables(site):
@@ -106,3 +108,45 @@ def test_recording_extras(site):
     assert list(trace.events.label) == ["start", "probe"]
     assert trace.setup["physical_screen_size"] == dict(value=[520.0, 330.0], unit="mm")
     assert pz.specimen("B-001").events.empty
+
+
+def test_write_and_read_zoo_hdf5(tmp_path):
+    time = np.arange(0, 1000, 2.0)
+    pupil = np.where((time >= 300) & (time < 350), np.nan, 4.0)
+    setup = dict(screen_resolution=dict(value=[1920, 1080], unit="px", description="Width and height"),
+                 ipd=63.0)
+    written = pz.write_zoo_hdf5(tmp_path / "rec.h5", dict(time_ms=time[::-1], pupil_right=pupil[::-1],
+                                                          gaze_x_right=time[::-1] / 2),
+                                units={"gaze_x_right": "px"}, labels={"gaze_x_right": "Gaze x"},
+                                events=[(100.0, "onset"), (600.0, "probe")], setup=setup, tracker="Tobii",
+                                sampling_rate=500, measure="Pupil diameter (mm)", time_origin="session start")
+    assert written == entry(tmp_path / "rec.h5")
+
+    trace = pz.read_zoo_hdf5(tmp_path / "rec.h5")
+    assert trace.id == "rec" and list(trace.data) == ["time_ms", "pupil_right", "valid_right", "gaze_x_right"]
+    assert trace.data.time_ms.is_monotonic_increasing and trace.data.valid_right.sum() == 475
+    assert trace.units == {"gaze_x_right": "px"} and trace.info["labels"] == {"gaze_x_right": "Gaze x"}
+    assert trace.events.to_dict("records") == [dict(time_ms=100.0, label="onset"), dict(time_ms=600.0, label="probe")]
+    assert trace.setup == dict(screen_resolution=setup["screen_resolution"], ipd=dict(value=63.0, unit=None))
+    assert (trace.info["tracker"], trace.sampling_rate, trace.info["measure"]) == ("Tobii", 500.0,
+                                                                                   "Pupil diameter (mm)")
+    assert trace.info["attrs"]["time_origin"] == "session start"
+    assert trace.info["attrs"]["validity"] == "1 = observed and unmasked"
+
+    pz.write_zoo_hdf5(tmp_path / "again.h5", trace)
+    again = pz.read_zoo_hdf5(tmp_path / "again.h5")
+    assert again.data.equals(trace.data) and again.events.equals(trace.events)
+    assert {k: v for k, v in again.info.items() if k != "id"} == trace.info
+
+
+def test_write_a_zoo_recording_again(site, tmp_path):
+    trace = pz.recording("rec_01")
+    assert trace.info["measure"] == "Area" and trace.info["attrs"]["pupil_measure"] == "Area (file)"
+    assert trace.setup["camera_position"] == dict(value=[25.0, -90.0, 500.0], unit=["deg", "deg", "mm"],
+                                                  description="Polar, azimuth, distance")
+    pz.write_zoo_hdf5(tmp_path / "rec_01.h5", trace)
+    again = pz.read_zoo_hdf5(tmp_path / "rec_01.h5")
+    assert again.data.equals(trace.data)
+    assert (again.units, again.setup, again.sampling_rate) == (trace.units, trace.setup, 100.0)
+    assert again.events.equals(trace.events)
+    assert again.info["measure"] == "Area" and again.info["attrs"]["time_origin"] == trace.info["attrs"]["time_origin"]
