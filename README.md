@@ -4,8 +4,10 @@ Load the specimens and recordings of the [Pupil Zoo](https://cogneuro-uit.github
 a visual field guide to artifacts in pupillometry data.
 
 ```sh
-pip install "pypilzoo[plot]"
+pip install pypilzoo
 ```
+
+The plots need matplotlib, which is not installed with pypilzoo.
 
 ```python
 import pypilzoo as pz
