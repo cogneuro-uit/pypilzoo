@@ -1,6 +1,5 @@
 """The zoo's catalog: its artifacts, specimens, recordings and datasets."""
 import json
-import os
 from pathlib import Path
 from urllib.parse import urljoin
 import warnings
@@ -9,7 +8,7 @@ from ._files import data_dir, open_url
 
 SITE = "https://cogneuro-uit.github.io/pupil-zoo/"
 SCHEMA_VERSION = 3
-_state = {"site": os.environ.get("PYPILZOO_SITE", SITE), "catalog": None}
+_state = {"site": SITE, "catalog": None}
 
 
 def set_site(location=SITE):
