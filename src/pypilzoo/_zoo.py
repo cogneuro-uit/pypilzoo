@@ -37,20 +37,11 @@ def specimens(animal=None):
 
 
 def recordings():
-    """The recordings, one row each."""
-    rows = [{k: r.get(k) for k in ("id", "dataset", "tracker", "sampling_rate", "measure", "scope", "start", "end",
-                                   "description", "bytes")}
+    """The recordings, one row each, with the archive they are in: ``url`` (to cite), ``license`` and ``authors``."""
+    rows = [{k: r.get(k) for k in ("id", "tracker", "sampling_rate", "measure", "scope", "start", "end",
+                                   "description", "url", "license", "authors", "download", "bytes")}
             for r in catalog()["recordings"].values()]
     return pd.DataFrame(rows).set_index("id")
-
-
-def datasets():
-    """The datasets the recordings come from, one row each, for their license and citation."""
-    rows = [dict(id=key, title=d.get("title", ""), authors=d.get("authors", []), doi=d.get("doi", ""),
-                 license=d.get("license", ""), url=d.get("url", ""), description=d.get("description", ""))
-            for key, d in catalog()["datasets"].items()]
-    columns = ["id", "title", "authors", "doi", "license", "url", "description"]
-    return pd.DataFrame(rows, columns=columns).set_index("id")
 
 
 def recording(rid):
@@ -76,9 +67,7 @@ def recording_file(rid, download=True):
     catalog, as in :func:`recording`. Without it, the file if it is already
     here and checked, otherwise None.
     """
-    entry = _recording(rid)
-    folder = f"recordings/{entry['dataset']}"
-    return fetch(entry["url"], entry, folder) if download else local_copy(entry, folder)
+    return _archive_file(_recording(rid), f"recordings/{rid}", download)
 
 
 def read_zoo_hdf5(path):
@@ -121,7 +110,7 @@ def write_zoo_hdf5(path, data, *, units=None, labels=None, events=None, setup=No
     Returns
     -------
     dict
-        ``file``, ``bytes`` and ``sha256``, as in a dataset manifest
+        ``file``, ``bytes`` and ``sha256``, as in the catalog
     """
     if isinstance(data, Trace):
         info = data.info
@@ -255,6 +244,15 @@ def _read_hdf5(path):
                                          if "description" in v.attrs else {}))
                               for k, v in h5["setup"].items()}
     return data, attrs, extra
+
+
+def _archive_file(entry, folder, download=True):
+    """The local copy of a file in a public archive, downloaded from ``download`` and checked."""
+    if not download:
+        return local_copy(entry, folder)
+    if not entry.get("download"):
+        raise OSError(f"{entry['file']} cannot be downloaded directly. See {entry['url']}")
+    return fetch(entry["download"], entry, folder)
 
 
 def _excerpt(samples, start, end, pad):

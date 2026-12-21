@@ -27,7 +27,7 @@ def open_url(url, timeout=30):
 
 
 def file_entry(path):
-    """``file``, ``bytes`` and ``sha256`` of `path`, as in the catalog and the dataset manifests."""
+    """``file``, ``bytes`` and ``sha256`` of `path`, as in the catalog."""
     path = Path(path)
     digest = hashlib.sha256()
     with open(path, "rb") as source:

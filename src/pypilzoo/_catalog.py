@@ -1,4 +1,4 @@
-"""The zoo's catalog: its artifacts, specimens, recordings and datasets."""
+"""The zoo's catalog: its artifacts, specimens and recordings."""
 import json
 from pathlib import Path
 from urllib.parse import urljoin
@@ -7,7 +7,7 @@ import warnings
 from ._files import data_dir, open_url
 
 SITE = "https://cogneuro-uit.github.io/pupil-zoo/"
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 _state = {"site": SITE, "catalog": None}
 
 
@@ -37,8 +37,8 @@ def catalog():
     the public zoo is used. Without one, an OSError is raised.
 
     This is the zoo's raw data and changes with its catalog format. For a
-    stable interface use :func:`animals`, :func:`specimens`,
-    :func:`recordings` and :func:`datasets`.
+    stable interface use :func:`animals`, :func:`specimens` and
+    :func:`recordings`.
     """
     if _state["catalog"] is None:
         cached = data_dir() / "catalog.json"

@@ -229,8 +229,8 @@ def _from_trace(trace):
     info["animals"] = list(i.get("animals") or [])
     info["channels"] = i.get("channels") or {c: dict(label=c, unit=u) for c, u in trace.units.items()}
     info["events"] = trace.events.to_dict("records")
-    if "dataset" in i and "format" in i:
-        info["recording"] = f"{i['dataset']}/{i['id']}"
+    if "format" in i:  # a zoo recording
+        info["recording"] = i["id"]
     else:
         if i.get("description"):
             info["note"] = i["description"]

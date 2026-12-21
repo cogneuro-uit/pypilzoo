@@ -11,8 +11,8 @@ def test_tables(site):
     assert list(pz.specimens("blink").index) == ["B-001"]
     assert pz.recordings().loc["rec_01", "tracker"] == "Test tracker"
     assert pz.recordings().loc["rec_01", "bytes"] == (site / "site/data/rec_01.h5").stat().st_size
-    test = pz.datasets().loc["test"]
-    assert test.authors == ["A. Author"] and test.license == "CC BY 4.0" and test.doi == ""
+    rec = pz.recordings().loc["rec_01"]
+    assert rec.authors == ["A. Author"] and rec.license == "CC BY 4.0" and rec.url == "https://doi.org/10.1/rec"
     with pytest.raises(KeyError, match="No artifact"):
         pz.specimens("nothing")
 
@@ -35,7 +35,7 @@ def test_specimen_with_context(site):
 def test_recording_is_cached_and_checked(site):
     trace = pz.recording("rec_01")
     assert len(trace.data) == 1000 and list(trace.windows.id) == ["B-001", "D-001"]
-    cached = pz.data_dir() / "recordings/test/rec_01.h5"
+    cached = pz.data_dir() / "recordings/rec_01/rec_01.h5"
     assert cached.exists()
     pz._zoo._recordings.clear()
     cached.write_bytes(b"changed")
@@ -43,7 +43,7 @@ def test_recording_is_cached_and_checked(site):
 
 
 def test_recording_file(site):
-    path = pz.data_dir() / "recordings/test/rec_01.h5"
+    path = pz.data_dir() / "recordings/rec_01/rec_01.h5"
     assert pz.recording_file("rec_01", download=False) is None
     assert pz.recording_file("rec_01") == path and path.exists()
     assert pz.recording_file("rec_01", download=False) == path
@@ -51,6 +51,12 @@ def test_recording_file(site):
     assert pz.recording_file("rec_01", download=False) is None
     with pytest.raises(KeyError, match="No recording"):
         pz.recording_file("nothing")
+
+
+def test_recording_without_download(site):
+    del pz.catalog()["recordings"]["rec_01"]["download"]
+    with pytest.raises(OSError, match="https://doi.org/10.1/rec"):
+        pz.recording("rec_01")
 
 
 def test_downloads_are_announced(site, capsys):
@@ -85,7 +91,7 @@ def test_offline_uses_the_cached_catalog(site, tmp_path):
     (pz.data_dir() / "catalog.json").write_text((site / "site/data/catalog.json").read_text())
     pz.set_site(tmp_path / "missing")
     with pytest.warns(UserWarning, match="Could not read"):
-        assert pz.catalog()["schema_version"] == 3
+        assert pz.catalog()["schema_version"] == 4
 
 
 def test_offline_without_a_cached_catalog(site, tmp_path):

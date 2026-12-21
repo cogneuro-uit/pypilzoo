@@ -28,7 +28,7 @@ rec = pz.example("comb")          # the whole recording
 rec.windows                       # the comb windows in it (ms)
 rec.events, rec.setup, rec.units  # markers, setup values and column units
 pz.recording_file("eyelink_01")   # the recording's file, downloaded if needed
-pz.datasets()                     # where the recordings come from: license, DOI
+pz.recordings()                   # their archives: url (DOI), license, authors
 ```
 
 Files are downloaded once, checked against the zoo's checksums and kept in

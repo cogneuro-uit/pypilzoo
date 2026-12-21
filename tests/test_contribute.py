@@ -70,7 +70,7 @@ def test_draft_from_a_recording(site, zoo):
     assert draft.info["measure"] == "Area" and list(draft.events.label) == ["probe"]
     assert "note" not in draft.info
     folder = draft.save(zoo, "B-002")
-    assert front(folder)["source"] == dict(recording="test/rec_01", window_ms=[4000.0, 4500.0], context_ms=1000.0)
+    assert front(folder)["source"] == dict(recording="rec_01", window_ms=[4000.0, 4500.0], context_ms=1000.0)
     assert front(folder)["channels"] == dict(luminance=dict(label="luminance", unit="cd/m2"))
     assert pz.draft_contribution(folder).data.equals(draft.data)
 
