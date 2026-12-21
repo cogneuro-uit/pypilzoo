@@ -49,10 +49,18 @@ def test_example_keeps_the_artifact_windows(site):
     assert trace.id == "rec_01" and list(trace.windows.id) == ["D-001"]
 
 
-def test_offline_falls_back(site, tmp_path):
+def test_offline_uses_the_cached_catalog(site, tmp_path):
+    pz.cache_dir().mkdir(parents=True, exist_ok=True)
+    (pz.cache_dir() / "catalog.json").write_text((site / "site/data/catalog.json").read_text())
     pz.set_site(tmp_path / "missing")
     with pytest.warns(UserWarning, match="Could not read"):
         assert pz.catalog()["schema_version"] == 3
+
+
+def test_offline_without_a_cached_catalog(site, tmp_path):
+    pz.set_site(tmp_path / "missing")
+    with pytest.raises(OSError, match="online once"):
+        pz.catalog()
 
 
 def test_plot(site):

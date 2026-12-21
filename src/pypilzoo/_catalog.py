@@ -1,5 +1,4 @@
 """The zoo's catalog: its artifacts, specimens, recordings and datasets."""
-from importlib.resources import files
 import json
 import os
 from pathlib import Path
@@ -36,7 +35,7 @@ def catalog():
     """The catalog of the zoo (see the zoo's ``schemas/catalog.md``).
 
     Read from the website once per session. Offline, the last copy read from
-    the public zoo is used, or else the copy that came with this package.
+    the public zoo is used. Without one, an OSError is raised.
     """
     if _state["catalog"] is None:
         cached = cache_dir() / "catalog.json"
@@ -47,9 +46,11 @@ def catalog():
                 cached.parent.mkdir(parents=True, exist_ok=True)
                 cached.write_text(json.dumps(data))
         except OSError as error:
-            source = cached if cached.exists() else files(__package__) / "catalog.json"
-            warnings.warn(f"Could not read the zoo website ({error}). Using {source}.", stacklevel=2)
-            data = json.loads(source.read_text())
+            if not cached.exists():
+                raise OSError(f"Could not read the zoo catalog at {site_url('data/catalog.json')} ({error}). "
+                              "pypilzoo needs to be online once to download it.") from error
+            warnings.warn(f"Could not read the zoo website ({error}). Using {cached}.", stacklevel=2)
+            data = json.loads(cached.read_text())
         if data.get("schema_version") != SCHEMA_VERSION:
             raise ValueError(f"Catalog version {data.get('schema_version')} is not supported. "
                              "Update pypilzoo.")
