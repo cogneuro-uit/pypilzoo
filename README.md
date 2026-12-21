@@ -1,5 +1,10 @@
 # pypilzoo
 
+[![PyPI](https://img.shields.io/pypi/v/pypilzoo)](https://pypi.org/project/pypilzoo/)
+[![Python](https://img.shields.io/pypi/pyversions/pypilzoo)](https://pypi.org/project/pypilzoo/)
+[![Tests](https://github.com/cogneuro-uit/pypilzoo/actions/workflows/test.yml/badge.svg)](https://github.com/cogneuro-uit/pypilzoo/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/pypi/l/pypilzoo)](LICENSE)
+
 Load the specimens and recordings of the [Pupil Zoo](https://cogneuro-uit.github.io/pupil-zoo/),
 a visual field guide to artifacts in pupillometry data.
 
