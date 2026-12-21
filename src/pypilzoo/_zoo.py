@@ -34,9 +34,18 @@ def specimens(animal=None):
 def recordings():
     """The recordings, one row each."""
     rows = [{k: r.get(k) for k in ("id", "dataset", "tracker", "sampling_rate", "measure", "scope", "start", "end",
-                                   "description")}
+                                   "description", "bytes")}
             for r in catalog()["recordings"].values()]
     return pd.DataFrame(rows).set_index("id")
+
+
+def datasets():
+    """The datasets the recordings come from, one row each, for their license and citation."""
+    rows = [dict(id=key, title=d.get("title", ""), authors=d.get("authors", []), doi=d.get("doi", ""),
+                 license=d.get("license", ""), url=d.get("url", ""), description=d.get("description", ""))
+            for key, d in catalog()["datasets"].items()]
+    columns = ["id", "title", "authors", "doi", "license", "url", "description"]
+    return pd.DataFrame(rows, columns=columns).set_index("id")
 
 
 def recording(rid):
