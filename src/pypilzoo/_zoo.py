@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 from ._catalog import catalog, site_url
-from ._files import fetch
+from ._files import fetch, local_copy
 from ._time import ms
 from ._trace import Trace
 
@@ -45,16 +45,26 @@ def recording(rid):
     The file is downloaded once, checked against the catalog and kept in the
     data folder (see :func:`pypilzoo.set_data_dir`).
     """
-    entry = catalog()["recordings"].get(rid)
-    if entry is None:
-        raise KeyError(f"No recording {rid!r}. Known: {sorted(catalog()['recordings'])}")
+    entry = _recording(rid)
     if rid not in _recordings:
         if entry["format"] != "zoo-hdf5":
             raise NotImplementedError(f"pypilzoo cannot read {entry['format']} yet")
-        _recordings[rid] = read_zoo_hdf5(fetch(entry["url"], entry, f"recordings/{entry['dataset']}"))
+        _recordings[rid] = read_zoo_hdf5(recording_file(rid))
     data, extra = _recordings[rid]
     inside = [s for s in catalog()["specimens"] if s["recording"] == rid]
     return Trace(rid, data.copy(), dict(entry, **extra), _windows(inside))
+
+
+def recording_file(rid, download=True):
+    """The local file of a recording, in any format.
+
+    With `download`, the file is downloaded once and checked against the
+    catalog, as in :func:`recording`. Without it, the file if it is already
+    here and checked, otherwise None.
+    """
+    entry = _recording(rid)
+    folder = f"recordings/{entry['dataset']}"
+    return fetch(entry["url"], entry, folder) if download else local_copy(entry, folder)
 
 
 def read_zoo_hdf5(path):
@@ -135,6 +145,13 @@ def plot(animal, context=None, ncols=3, panel_size=(4, 2.5)):
         ax.set_visible(False)
     fig.suptitle(entry["title"])
     return fig
+
+
+def _recording(rid):
+    entry = catalog()["recordings"].get(rid)
+    if entry is None:
+        raise KeyError(f"No recording {rid!r}. Known: {sorted(catalog()['recordings'])}")
+    return entry
 
 
 def _specimen(sid):

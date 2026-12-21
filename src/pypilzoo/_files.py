@@ -26,13 +26,31 @@ def open_url(url, timeout=30):
     return urlopen(Request(url, headers={"User-Agent": f"pypilzoo/{__version__}"}), timeout=timeout)
 
 
-def fetch(url, entry, folder):
-    """The local copy of a catalog `entry` (with ``file``, ``bytes``, ``sha256``)."""
-    path = data_dir() / folder / entry["file"]
-    checked = path.with_name(path.name + ".sha256")
+def local_path(entry, folder):
+    """Where the local copy of a catalog `entry` is kept, whether it exists or not."""
+    return data_dir() / folder / entry["file"]
+
+
+def _marker(path):
+    """The file that records the checksum `path` was checked against."""
+    return path.with_name(path.name + ".sha256")
+
+
+def local_copy(entry, folder):
+    """The checked local copy of a catalog `entry`, or None if there is none."""
+    path = local_path(entry, folder)
+    checked = _marker(path)
     if (path.exists() and path.stat().st_size == entry["bytes"]
             and checked.exists() and checked.read_text() == entry["sha256"]):
         return path
+    return None
+
+
+def fetch(url, entry, folder):
+    """The local copy of a catalog `entry` (with ``file``, ``bytes``, ``sha256``)."""
+    if (path := local_copy(entry, folder)) is not None:
+        return path
+    path = local_path(entry, folder)
     print(f"Downloading {entry['file']} ({entry['bytes'] / 1e6:.1f} MB) to {path.parent}", file=sys.stderr)
     path.parent.mkdir(parents=True, exist_ok=True)
     partial = path.with_name(path.name + ".part")
@@ -45,5 +63,5 @@ def fetch(url, entry, folder):
         partial.unlink()
         raise OSError(f"{url} does not match the catalog's size and checksum")
     partial.replace(path)
-    checked.write_text(entry["sha256"])
+    _marker(path).write_text(entry["sha256"])
     return path
