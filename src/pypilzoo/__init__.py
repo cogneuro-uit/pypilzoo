@@ -14,8 +14,9 @@ from ._catalog import SITE, catalog, set_site, site_url
 from ._contribute import draft_contribution
 from ._files import data_dir, set_data_dir
 from ._trace import Trace
-from ._zoo import animals, datasets, example, plot, recording, recording_file, recordings, specimen, specimens
+from ._zoo import (animals, datasets, example, plot, read_zoo_hdf5, recording, recording_file, recordings, specimen,
+                   specimens, write_zoo_hdf5)
 
 __all__ = ["SITE", "Trace", "animals", "catalog", "data_dir", "datasets", "draft_contribution", "example",
-           "plot", "recording", "recording_file", "recordings", "set_data_dir", "set_site", "site_url",
-           "specimen", "specimens"]
+           "plot", "read_zoo_hdf5", "recording", "recording_file", "recordings", "set_data_dir", "set_site",
+           "site_url", "specimen", "specimens", "write_zoo_hdf5"]

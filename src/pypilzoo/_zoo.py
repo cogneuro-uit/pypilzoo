@@ -1,14 +1,19 @@
 """Find and load the zoo's artifacts, specimens and recordings."""
+from pathlib import Path
+
 import h5py
 import numpy as np
 import pandas as pd
 
 from ._catalog import catalog, site_url
-from ._files import fetch, local_copy
+from ._files import fetch, file_entry, local_copy
 from ._time import ms
-from ._trace import Trace
+from ._trace import Trace, _ordered, _samples
 
 _recordings = {}
+GZIP = dict(compression="gzip", compression_opts=4)
+VALIDITY = "1 = observed and unmasked"
+ATTRS = dict(tracker="tracker", sampling_rate="sampling_rate", pupil_measure="measure", description="description")
 
 
 def animals():
@@ -58,10 +63,10 @@ def recording(rid):
     if rid not in _recordings:
         if entry["format"] != "zoo-hdf5":
             raise NotImplementedError(f"pypilzoo cannot read {entry['format']} yet")
-        _recordings[rid] = read_zoo_hdf5(recording_file(rid))
-    data, extra = _recordings[rid]
+        _recordings[rid] = _read_hdf5(recording_file(rid))
+    data, attrs, extra = _recordings[rid]
     inside = [s for s in catalog()["specimens"] if s["recording"] == rid]
-    return Trace(rid, data.copy(), dict(entry, **extra), _windows(inside))
+    return Trace(rid, data.copy(), dict(attrs, **entry, **extra), _windows(inside))
 
 
 def recording_file(rid, download=True):
@@ -77,24 +82,80 @@ def recording_file(rid, download=True):
 
 
 def read_zoo_hdf5(path):
-    """Samples, and the events, setup and column units of a zoo HDF5 file."""
-    def text(value):
-        return value.decode() if isinstance(value, bytes) else str(value)
+    """A zoo HDF5 file as a :class:`Trace`.
 
-    def plain(value):
-        return value.tolist() if hasattr(value, "tolist") else value
+    Its ``info`` holds the events, setup values, column units and labels, the
+    file's attributes as they are (``attrs``) and from these ``tracker``,
+    ``sampling_rate``, ``measure`` and ``description``.
+    """
+    data, attrs, extra = _read_hdf5(path)
+    return Trace(Path(path).stem, data, dict(attrs, **extra))
 
-    with h5py.File(path) as h5:
-        samples = h5["samples"]
-        data = pd.DataFrame({k: v[:] for k, v in samples.items()})
-        extra = dict(units={k: text(v.attrs["unit"]) for k, v in samples.items() if "unit" in v.attrs})
-        if "events" in h5:
-            extra["events"] = [dict(time_ms=float(t), label=text(label))
-                               for t, label in zip(h5["events/time_ms"][:], h5["events/label"][:])]
-        if "setup" in h5:
-            extra["setup"] = {k: dict(value=plain(v[()]), unit=plain(v.attrs.get("unit")))
-                              for k, v in h5["setup"].items()}
-    return data, extra
+
+def write_zoo_hdf5(path, data, *, units=None, labels=None, events=None, setup=None, tracker=None,
+                   sampling_rate=None, measure=None, description=None, **attrs):
+    """Write samples as a zoo HDF5 file, to read with :func:`read_zoo_hdf5`.
+
+    Parameters
+    ----------
+    path : str or Path
+        the file to write
+    data : mapping or Trace
+        samples as columns, as for :func:`pypilzoo.draft_contribution`:
+        ``time_ms``, ``pupil_<eye>``, optionally ``valid_<eye>`` and other
+        columns. A :class:`Trace` gives the defaults of all other arguments.
+    units, labels : dict, optional
+        unit and label per column, e.g. ``{"gaze_x_left": "px"}``
+    events : optional
+        markers with ``time_ms`` and ``label``, e.g. a list of pairs
+    setup : dict, optional
+        setup values, name -> dict with ``value`` and optionally ``unit`` and
+        ``description``, or the value alone
+    tracker, measure, description : str, optional
+        e.g. ``"Tobii Spectrum"``, ``"Pupil diameter (mm)"``
+    sampling_rate : float, optional
+        in Hz
+    **attrs
+        further attributes of the file, e.g. ``time_origin``
+
+    Returns
+    -------
+    dict
+        ``file``, ``bytes`` and ``sha256``, as in a dataset manifest
+    """
+    if isinstance(data, Trace):
+        info = data.info
+        units = data.units if units is None else units
+        labels = info.get("labels") if labels is None else labels
+        events = data.events if events is None else events
+        setup = data.setup if setup is None else setup
+        given = dict(tracker=tracker, sampling_rate=sampling_rate, measure=measure, description=description)
+        tracker, sampling_rate, measure, description = (info.get(k) if v is None else v for k, v in given.items())
+        attrs = dict(info.get("attrs") or {}, **attrs)
+        data = data.data
+    samples = _samples(pd.DataFrame(data).copy())
+    named = dict(tracker=tracker, pupil_measure=measure, description=description,
+                 sampling_rate=None if sampling_rate is None else float(sampling_rate))
+    attrs.update({k: v for k, v in named.items() if v is not None})
+    attrs.setdefault("validity", VALIDITY)
+    events = pd.DataFrame(events if events is not None else [], columns=["time_ms", "label"])
+    with h5py.File(path, "w") as h5:
+        h5.attrs.update(attrs)
+        group = h5.create_group("samples")
+        for column, values in samples.items():
+            values = values.to_numpy(np.uint8 if column.startswith("valid_") else None)
+            dataset = group.create_dataset(column, data=values, **GZIP)
+            for key, meta in (("unit", units), ("label", labels)):
+                if (meta or {}).get(column) is not None:
+                    dataset.attrs[key] = meta[column]
+        if len(events):
+            h5.create_dataset("events/time_ms", data=events.time_ms.to_numpy(float))
+            h5.create_dataset("events/label", data=events.label.astype(str).tolist(), dtype=h5py.string_dtype())
+        for key, item in (setup or {}).items():
+            item = item if isinstance(item, dict) else dict(value=item)
+            dataset = h5.create_dataset(f"setup/{key}", data=item["value"])
+            dataset.attrs.update({k: item[k] for k in ("unit", "description") if item.get(k) is not None})
+    return file_entry(path)
 
 
 def specimen(sid, context=None):
@@ -119,9 +180,7 @@ def specimen(sid, context=None):
     if not s["recording"]:
         raise ValueError(f"{s['id']} has no recording to take context from")
     whole = recording(s["recording"]).data
-    pad = ms(context)
-    inside = whole.time_ms.ge(s["start"] - pad) & whole.time_ms.lt(s["end"] + pad)
-    return Trace(s["id"], whole[inside].reset_index(drop=True), info, _windows([s]))
+    return Trace(s["id"], _excerpt(whole, s["start"], s["end"], ms(context)), info, _windows([s]))
 
 
 def example(animal):
@@ -168,6 +227,39 @@ def _specimen(sid):
         if sid == s["id"] or sid in s.get("aliases", []):
             return s
     raise KeyError(f"No specimen {sid!r}")
+
+
+def _read_hdf5(path):
+    """Samples, the attributes (raw and named) and the events, setup, units and labels of a zoo HDF5 file."""
+    def text(value):
+        return value.decode() if isinstance(value, bytes) else str(value)
+
+    def plain(value):
+        return value.tolist() if hasattr(value, "tolist") else value
+
+    with h5py.File(path) as h5:
+        samples = h5["samples"]
+        data = _ordered(pd.DataFrame({k: v[:] for k, v in samples.items()}))
+        raw = {k: plain(v) for k, v in h5.attrs.items()}
+        attrs = dict({ATTRS[k]: v for k, v in raw.items() if k in ATTRS}, attrs=raw)
+        extra = dict(units={k: text(v.attrs["unit"]) for k, v in samples.items() if "unit" in v.attrs})
+        labels = {k: text(v.attrs["label"]) for k, v in samples.items() if "label" in v.attrs}
+        if labels:
+            extra["labels"] = labels
+        if "events" in h5:
+            extra["events"] = [dict(time_ms=float(t), label=text(label))
+                               for t, label in zip(h5["events/time_ms"][:], h5["events/label"][:])]
+        if "setup" in h5:
+            extra["setup"] = {k: dict(value=plain(v[()]), unit=plain(v.attrs.get("unit")),
+                                      **({"description": text(v.attrs["description"])}
+                                         if "description" in v.attrs else {}))
+                              for k, v in h5["setup"].items()}
+    return data, attrs, extra
+
+
+def _excerpt(samples, start, end, pad):
+    """The samples in ``[start - pad, end + pad)``, as the zoo cuts specimens from recordings."""
+    return samples[samples.time_ms.ge(start - pad) & samples.time_ms.lt(end + pad)].reset_index(drop=True)
 
 
 def _windows(items):

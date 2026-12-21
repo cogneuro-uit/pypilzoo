@@ -8,6 +8,26 @@ import pandas as pd
 EYES = ("left", "right")
 
 
+def _samples(samples):
+    """Zoo columns: time, pupil and validity per eye, then the rest; sorted by time."""
+    eyes = [eye for eye in EYES if f"pupil_{eye}" in samples]
+    if "time_ms" not in samples or not eyes:
+        raise ValueError("Give time_ms and pupil_left and/or pupil_right")
+    for eye in eyes:
+        valid = samples[f"pupil_{eye}"].notna()
+        if f"valid_{eye}" in samples:
+            valid &= samples[f"valid_{eye}"].eq(1)
+        samples[f"valid_{eye}"] = valid.astype(int)
+    return _ordered(samples).sort_values("time_ms", ignore_index=True)
+
+
+def _ordered(samples):
+    """The columns in zoo order: time, pupil and validity per eye, then the rest."""
+    first = ["time_ms"] + [f"{kind}_{eye}" for eye in EYES for kind in ("pupil", "valid")]
+    first = [c for c in first if c in samples]
+    return samples[first + [c for c in samples if c not in first]]
+
+
 @dataclass
 class Trace:
     """Samples of a zoo recording or specimen.
@@ -108,7 +128,7 @@ class Trace:
         from ._contribute import report
         return report(self, folder, browser)
 
-    def save(self, zoo, id):
+    def save(self, zoo, id, recording=None):
         """Write this trace as specimen `id` into a local checkout of the zoo.
 
         Parameters
@@ -117,6 +137,10 @@ class Trace:
             the pupil-zoo repository
         id : str
             the new specimen's ID, e.g. ``"B-009"``
+        recording : str, optional
+            for a draft with an external recording: the zoo recording
+            (``"dataset/id"``) it has been registered as, to refer to that
+            instead
 
         Returns
         -------
@@ -124,4 +148,4 @@ class Trace:
             the specimen folder, ``collection/specimens/<id>``
         """
         from ._contribute import save
-        return save(self, zoo, id)
+        return save(self, zoo, id, recording)

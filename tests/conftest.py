@@ -25,7 +25,7 @@ def site(tmp_path, monkeypatch):
         samples["time_ms"] = time
         for eye, size in (("left", 400.0), ("right", 380.0)):
             pupil = np.full(time.size, size)
-            valid = np.ones(time.size, np.int8)
+            valid = np.ones(time.size, np.uint8)
             valid[200:230] = 0
             samples[f"pupil_{eye}"], samples[f"valid_{eye}"] = pupil, valid
         samples["luminance"] = np.linspace(10, 20, time.size)
@@ -36,6 +36,9 @@ def site(tmp_path, monkeypatch):
         h5["setup/screen_resolution"].attrs["unit"] = "px"
         h5["setup/physical_screen_size"] = [520.0, 330.0]
         h5["setup/physical_screen_size"].attrs["unit"] = "mm"
+        h5["setup/camera_position"] = [25.0, -90.0, 500.0]
+        h5["setup/camera_position"].attrs.update(unit=["deg", "deg", "mm"], description="Polar, azimuth, distance")
+        h5.attrs.update(pupil_measure="Area (file)", time_origin="source recording, milliseconds")
     rows = [f"{t},{400 - (2000 <= t < 2300) * 300},{int(not 2000 <= t < 2300)},{t / 10},540"
             for t in time[150:270]]
     (data / "B-001.csv").write_text("time_ms,pupil_left,valid_left,gaze_x_left,gaze_y_left\n"
