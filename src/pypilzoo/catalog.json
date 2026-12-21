@@ -13,8 +13,21 @@
       "eye": "both",
       "related": "slow-blink",
       "prefix": "B",
-      "description": "Look for the flanks. The measured area falls sharply as the lid closes, disappears briefly and rises sharply as the eye reopens. A gap alone is insufficient to identify a blink.\n\n## Possible origins\n\nAn eyelid crossing the pupil can shrink the visible area before tracking stops. Simultaneous gaps support a blink interpretation. Check a blink channel or eye video when available.\n\n## Consequences\n\nLow samples left at the edges of a bridged blink pull averages down. In a baseline window they distort every later value of the trial [@mathot2018].\n\n## Approaches\n\nInspect the samples at both edges before interpolating. Bridging only missing samples can leave the low measurements on either side in the signal.\n\nPublished preprocessing guidelines describe how to mark samples around blinks and bridge the gaps [@kret2019; @mathot2018]. Residual blink distortions in a baseline period bias divisive baseline correction more strongly than subtractive correction [@mathot2018].\n\n## Keeper\u2019s notes\n\nThe highlighted interval is the curator\u2019s viewing window. The actual loss of tracking is shorter.",
-      "resources": {}
+      "resources": {
+        "blink-pypillometry": {
+          "title": "Detecting and interpolating blinks",
+          "description": "Blink detection and interpolation in a recording with clear blinks, and simulated blinks, in pypillometry.",
+          "kind": "notebook",
+          "language": "Python",
+          "author": "Matthias Mittner",
+          "file": "resources/detect-and-interpolate.ipynb",
+          "animal": "blink",
+          "url": "https://github.com/cogneuro-uit/pupil-zoo/blob/main/collection/animals/blink/resources/detect-and-interpolate.ipynb",
+          "raw": "https://github.com/cogneuro-uit/pupil-zoo/raw/main/collection/animals/blink/resources/detect-and-interpolate.ipynb",
+          "viewer": "https://nbviewer.org/github/cogneuro-uit/pupil-zoo/blob/main/collection/animals/blink/resources/detect-and-interpolate.ipynb"
+        }
+      },
+      "description": "Look for the flanks. The measured area falls sharply as the lid closes, disappears briefly and rises sharply as the eye reopens. A gap alone is insufficient to identify a blink.\n\n## Possible origins\n\nAn eyelid crossing the pupil can shrink the visible area before tracking stops. Simultaneous gaps support a blink interpretation. Check a blink channel or eye video when available.\n\n## Consequences\n\nLow samples left at the edges of a bridged blink pull averages down. In a baseline window they distort every later value of the trial [@mathot2018].\n\n## Approaches\n\nInspect the samples at both edges before interpolating. Bridging only missing samples can leave the low measurements on either side in the signal.\n\nThe [blink notebook](resource:blink-pypillometry) detects and interpolates the blinks of `eyelink_01` with pypillometry.\n\nPublished preprocessing guidelines describe how to mark samples around blinks and bridge the gaps [@kret2019; @mathot2018]. Residual blink distortions in a baseline period bias divisive baseline correction more strongly than subtractive correction [@mathot2018].\n\n## Keeper\u2019s notes\n\nThe highlighted interval is the curator\u2019s viewing window. The actual loss of tracking is shorter."
     },
     "comb": {
       "id": "comb",
@@ -43,8 +56,21 @@
       "eye": "ratio",
       "related": "slow-blink",
       "prefix": "ERD",
-      "description": "The two pupils can rise and fall together while the ratio of their measured areas changes. A ratio above 1 means the left pupil measures larger. Below 1, the right measures larger.\n\n## Possible origins\n\nHead angle, uneven lighting and lid position are possible explanations. Check head position, illumination and eye video if available. The source recordings leave this question open.\n\nGaze position alone changes the measured size. The camera sees the pupil at an angle that depends on where the eye points, and the image is foreshortened. In the simplest geometric model, the measured area scales with the cosine of the angle $\\theta$ between the eye-to-camera axis and the eye-to-target axis, $A_\\text{measured} \\approx A \\cos\\theta$ [@hayes2016]. Each eye views the camera from a different angle, so a shift in gaze can change the two measurements differently.\n\n## Approaches\n\nInspect both eyes separately before merging them. A locally adjusted offset can help combine the signals, but may obscure a real difference. Keep the individual channels for sensitivity checks.\n\n## Open questions\n\nWhy does the larger pupil switch sides? Recordings with gaze position, head position and illumination would help to separate the explanations.\n\n## Keeper\u2019s notes\n\nWhich eye measures larger can change over time. Compare the beginning and end of the recording and look at the entire time course.",
-      "resources": {}
+      "resources": {
+        "eye-ratio-drift-pypillometry": {
+          "title": "Exploring and merging drifting eyes",
+          "description": "The difference between the eyes over time, merging with a local offset and a binocular model, and simulated drift, in pypillometry.",
+          "kind": "notebook",
+          "language": "Python",
+          "author": "Matthias Mittner",
+          "file": "resources/explore-and-merge.ipynb",
+          "animal": "eye-ratio-drift",
+          "url": "https://github.com/cogneuro-uit/pupil-zoo/blob/main/collection/animals/eye-ratio-drift/resources/explore-and-merge.ipynb",
+          "raw": "https://github.com/cogneuro-uit/pupil-zoo/raw/main/collection/animals/eye-ratio-drift/resources/explore-and-merge.ipynb",
+          "viewer": "https://nbviewer.org/github/cogneuro-uit/pupil-zoo/blob/main/collection/animals/eye-ratio-drift/resources/explore-and-merge.ipynb"
+        }
+      },
+      "description": "The two pupils can rise and fall together while the ratio of their measured areas changes. A ratio above 1 means the left pupil measures larger. Below 1, the right measures larger.\n\n## Possible origins\n\nHead angle, uneven lighting and lid position are possible explanations. Check head position, illumination and eye video if available. The source recordings leave this question open.\n\nGaze position alone changes the measured size. The camera sees the pupil at an angle that depends on where the eye points, and the image is foreshortened. In the simplest geometric model, the measured area scales with the cosine of the angle $\\theta$ between the eye-to-camera axis and the eye-to-target axis, $A_\\text{measured} \\approx A \\cos\\theta$ [@hayes2016]. Each eye views the camera from a different angle, so a shift in gaze can change the two measurements differently.\n\n## Approaches\n\nInspect both eyes separately before merging them. A locally adjusted offset can help combine the signals, but may obscure a real difference. Keep the individual channels for sensitivity checks. The [eye-ratio notebook](resource:eye-ratio-drift-pypillometry) follows the difference between the eyes and compares both ways of merging them with pypillometry.\n\n## Open questions\n\nWhy does the larger pupil switch sides? Recordings with gaze position, head position and illumination would help to separate the explanations.\n\n## Keeper\u2019s notes\n\nWhich eye measures larger can change over time. Compare the beginning and end of the recording and look at the entire time course."
     },
     "slow-blink": {
       "id": "slow-blink",
@@ -58,8 +84,21 @@
       "eye": "left",
       "related": "blink",
       "prefix": "SB",
-      "description": "The closing flank is steep, as in an ordinary blink. The opening flank extends for hundreds of milliseconds after the tracker starts measuring the pupil again.\n\n## Possible origins\n\nThe lid may still cover part of the pupil as it opens. A synchronized eye video could distinguish lid movement from difficulty reacquiring the pupil.\n\n## Lookalikes\n\nAn ordinary [blink](#animal/blink) recovers within a few samples. Compare the opening flank of several blinks in the same recording before deciding.\n\n## Approaches\n\nCompare standard interpolation with a longer mask. The kink detector extends individual blinks when the slope changes sharply at the join. A smoother line alone cannot tell us which estimate is closer to the true pupil size.\n\n## Keeper\u2019s notes\n\nCompare fast and slow blinks from the same recording. An interpolation margin that suits one blink can leave a dip after another.",
-      "resources": {}
+      "resources": {
+        "slow-blink-pypillometry": {
+          "title": "Extending blinks over a slow reopening",
+          "description": "Standard interpolation, adaptive margins and the kink heuristic with Kalman interpolation, and simulated slow reopenings, in pypillometry.",
+          "kind": "notebook",
+          "language": "Python",
+          "author": "Matthias Mittner",
+          "file": "resources/extend-and-interpolate.ipynb",
+          "animal": "slow-blink",
+          "url": "https://github.com/cogneuro-uit/pupil-zoo/blob/main/collection/animals/slow-blink/resources/extend-and-interpolate.ipynb",
+          "raw": "https://github.com/cogneuro-uit/pupil-zoo/raw/main/collection/animals/slow-blink/resources/extend-and-interpolate.ipynb",
+          "viewer": "https://nbviewer.org/github/cogneuro-uit/pupil-zoo/blob/main/collection/animals/slow-blink/resources/extend-and-interpolate.ipynb"
+        }
+      },
+      "description": "The closing flank is steep, as in an ordinary blink. The opening flank extends for hundreds of milliseconds after the tracker starts measuring the pupil again.\n\n## Possible origins\n\nThe lid may still cover part of the pupil as it opens. A synchronized eye video could distinguish lid movement from difficulty reacquiring the pupil.\n\n## Lookalikes\n\nAn ordinary [blink](#animal/blink) recovers within a few samples. Compare the opening flank of several blinks in the same recording before deciding.\n\n## Approaches\n\nCompare standard interpolation with a longer mask. The kink detector extends individual blinks when the slope changes sharply at the join. A smoother line alone cannot tell us which estimate is closer to the true pupil size. The [slow-blink notebook](resource:slow-blink-pypillometry) compares these approaches with pypillometry.\n\n## Keeper\u2019s notes\n\nCompare fast and slow blinks from the same recording. An interpolation margin that suits one blink can leave a dip after another."
     }
   },
   "datasets": {
@@ -339,16 +378,6 @@
       "aliases": [
         "PZ0101"
       ],
-      "overlays": {
-        "standard": {
-          "label": "Cubic interpolation",
-          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "B-001-standard.csv",
-          "bytes": 22520,
-          "sha256": "f681284d00f7d430751ad4b7793e41118071f21daad3c324b786541698007909"
-        }
-      },
       "description": "",
       "recording": "eyelink_01",
       "channels": {},
@@ -391,16 +420,6 @@
       "aliases": [
         "PZ0102"
       ],
-      "overlays": {
-        "standard": {
-          "label": "Cubic interpolation",
-          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "B-002-standard.csv",
-          "bytes": 23149,
-          "sha256": "13fd5b6953f98e110bd253bc174449ab485f76814ee12c9e8aed18f8fd590016"
-        }
-      },
       "description": "",
       "recording": "eyelink_01",
       "channels": {},
@@ -443,16 +462,6 @@
       "aliases": [
         "PZ0103"
       ],
-      "overlays": {
-        "standard": {
-          "label": "Cubic interpolation",
-          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "B-003-standard.csv",
-          "bytes": 24168,
-          "sha256": "e407c125ce33cd04b6fa90890f664dc8608cec46cc17a2f121aa7bc3ff1bafb2"
-        }
-      },
       "description": "",
       "recording": "eyelink_01",
       "channels": {},
@@ -495,16 +504,6 @@
       "aliases": [
         "PZ0104"
       ],
-      "overlays": {
-        "standard": {
-          "label": "Cubic interpolation",
-          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "B-004-standard.csv",
-          "bytes": 25078,
-          "sha256": "8a5d40252b3aa2a8e77d7fb6465c76bdebab417052ac1e78e07005b52c50dc9c"
-        }
-      },
       "description": "",
       "recording": "eyelink_01",
       "channels": {},
@@ -547,16 +546,6 @@
       "aliases": [
         "PZ0105"
       ],
-      "overlays": {
-        "standard": {
-          "label": "Cubic interpolation",
-          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "B-005-standard.csv",
-          "bytes": 25189,
-          "sha256": "edad66036758927cd9e4392693c458919effbceb6d124231e4e845d13b280ac0"
-        }
-      },
       "description": "",
       "recording": "eyelink_01",
       "channels": {},
@@ -603,24 +592,6 @@
       "aliases": [
         "PZ0901"
       ],
-      "overlays": {
-        "standard": {
-          "label": "Cubic interpolation",
-          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "B-006-standard.csv",
-          "bytes": 32060,
-          "sha256": "7fb54d9412369300a935a08447b28c964cf95d98ccbde0eafdacddc5784556aa"
-        },
-        "kink": {
-          "label": "Kink-extended + Kalman",
-          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "B-006-kink.csv",
-          "bytes": 31762,
-          "sha256": "9d2541035e9507a81e0f01c82825b6073c2849537a9cbc0061c0d0c9365c2667"
-        }
-      },
       "description": "Fast recovery in this blink. Compare with windows 2, 3 and 6 in the same recording.",
       "recording": "eyelink_09",
       "channels": {},
@@ -667,24 +638,6 @@
       "aliases": [
         "PZ0904"
       ],
-      "overlays": {
-        "standard": {
-          "label": "Cubic interpolation",
-          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "B-007-standard.csv",
-          "bytes": 32602,
-          "sha256": "0b5e86cfd67577fb88a1b83512df771d650ce8f3bdf7ca4ca836f5995c06b81b"
-        },
-        "kink": {
-          "label": "Kink-extended + Kalman",
-          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "B-007-kink.csv",
-          "bytes": 32192,
-          "sha256": "7175b20606c8e4ed136504b6b291bb79876128552996cfc3207bd3df0625dd89"
-        }
-      },
       "description": "Fast recovery in this blink. Compare with windows 2, 3 and 6 in the same recording.",
       "recording": "eyelink_09",
       "channels": {},
@@ -731,24 +684,6 @@
       "aliases": [
         "PZ0905"
       ],
-      "overlays": {
-        "standard": {
-          "label": "Cubic interpolation",
-          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "B-008-standard.csv",
-          "bytes": 41726,
-          "sha256": "059676c676afa0d9769937dc3047c1bb74b5bf3430ebdd33f5713c59f258b92d"
-        },
-        "kink": {
-          "label": "Kink-extended + Kalman",
-          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "B-008-kink.csv",
-          "bytes": 41681,
-          "sha256": "f26f5ff61876f9a58c4e1f34418e3397857b8dc8fc23fc629c840c5ea48532fd"
-        }
-      },
       "description": "Fast recovery in this blink. Compare with windows 2, 3 and 6 in the same recording.",
       "recording": "eyelink_09",
       "channels": {},
@@ -792,16 +727,6 @@
       "aliases": [
         "PZ0301"
       ],
-      "overlays": {
-        "masked": {
-          "label": "After masking",
-          "description": "Samples left after masking off-screen gaze (8 ms margin) and comb dips (15 ms wide, 3 % deep, 2 ms margin) in pypillometry. Hide the measured trace to see what remains.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "C-001-masked.csv",
-          "bytes": 29736,
-          "sha256": "1598a9f2c3102f6674caf0b351ec62020c92da796a038370437e1ec5c1b81b99"
-        }
-      },
       "channels": {
         "gaze_x_right": {
           "label": "Gaze x (right)",
@@ -853,16 +778,6 @@
       "aliases": [
         "PZ0302"
       ],
-      "overlays": {
-        "masked": {
-          "label": "After masking",
-          "description": "Samples left after masking off-screen gaze (8 ms margin) and comb dips (15 ms wide, 3 % deep, 2 ms margin) in pypillometry. Hide the measured trace to see what remains.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "C-002-masked.csv",
-          "bytes": 26926,
-          "sha256": "e88b789a48b5c5c707bc9f6552364a2fec4edf3d0b3ce9d64c7bd20044c5813a"
-        }
-      },
       "channels": {
         "gaze_x_right": {
           "label": "Gaze x (right)",
@@ -914,16 +829,6 @@
       "aliases": [
         "PZ0303"
       ],
-      "overlays": {
-        "masked": {
-          "label": "After masking",
-          "description": "Samples left after masking off-screen gaze (8 ms margin) and comb dips (15 ms wide, 3 % deep, 2 ms margin) in pypillometry. Hide the measured trace to see what remains.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "C-003-masked.csv",
-          "bytes": 33866,
-          "sha256": "ed436d897ff8d6e95cf3596fedf8a579ce49cb3a38c2545873762116eeebedca"
-        }
-      },
       "channels": {
         "gaze_x_right": {
           "label": "Gaze x (right)",
@@ -975,16 +880,6 @@
       "aliases": [
         "PZ0304"
       ],
-      "overlays": {
-        "masked": {
-          "label": "After masking",
-          "description": "Samples left after masking off-screen gaze (8 ms margin) and comb dips (15 ms wide, 3 % deep, 2 ms margin) in pypillometry. Hide the measured trace to see what remains.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "C-004-masked.csv",
-          "bytes": 29871,
-          "sha256": "7cd4bc5559e2a1625078c1ea1cd9f31386418bbb5e345bd69ec98e840d6820a1"
-        }
-      },
       "channels": {
         "gaze_x_right": {
           "label": "Gaze x (right)",
@@ -1036,16 +931,6 @@
       "aliases": [
         "PZ0305"
       ],
-      "overlays": {
-        "masked": {
-          "label": "After masking",
-          "description": "Samples left after masking off-screen gaze (8 ms margin) and comb dips (15 ms wide, 3 % deep, 2 ms margin) in pypillometry. Hide the measured trace to see what remains.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "C-005-masked.csv",
-          "bytes": 25516,
-          "sha256": "b8fe64fadfffcb1975c6b626ec6d7192ed9780ba095058b2d2af5fd8d210ad73"
-        }
-      },
       "channels": {
         "gaze_x_right": {
           "label": "Gaze x (right)",
@@ -1099,7 +984,6 @@
       ],
       "description": "",
       "recording": "eyelink_04",
-      "overlays": {},
       "channels": {},
       "events": [],
       "views": [],
@@ -1142,7 +1026,6 @@
       ],
       "description": "",
       "recording": "eyelink_04",
-      "overlays": {},
       "channels": {},
       "events": [],
       "views": [],
@@ -1186,7 +1069,6 @@
       ],
       "description": "",
       "recording": "eyelink_05",
-      "overlays": {},
       "channels": {},
       "events": [],
       "views": [],
@@ -1229,7 +1111,6 @@
       ],
       "description": "",
       "recording": "eyelink_05",
-      "overlays": {},
       "channels": {},
       "events": [],
       "views": [],
@@ -1272,7 +1153,6 @@
       ],
       "description": "",
       "recording": "eyelink_06",
-      "overlays": {},
       "channels": {},
       "events": [],
       "views": [],
@@ -1315,7 +1195,6 @@
       ],
       "description": "",
       "recording": "eyelink_06",
-      "overlays": {},
       "channels": {},
       "events": [],
       "views": [],
@@ -1357,24 +1236,6 @@
       "aliases": [
         "PZ0201"
       ],
-      "overlays": {
-        "standard": {
-          "label": "Cubic interpolation",
-          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "SB-001-standard.csv",
-          "bytes": 30909,
-          "sha256": "ef58864c0c7c523e41903de0b8aa6aed7d9c38180c05c6ecda22651cdbf6dc42"
-        },
-        "kink": {
-          "label": "Kink-extended + Kalman",
-          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "SB-001-kink.csv",
-          "bytes": 30664,
-          "sha256": "18947e95d474f70c83c21b01e6199d28e009ce9996c3329c2262eb3387c07723"
-        }
-      },
       "description": "",
       "recording": "eyelink_02",
       "channels": {},
@@ -1417,24 +1278,6 @@
       "aliases": [
         "PZ0202"
       ],
-      "overlays": {
-        "standard": {
-          "label": "Cubic interpolation",
-          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "SB-002-standard.csv",
-          "bytes": 29576,
-          "sha256": "a88af0d9f7dd2eb8f428adcd18924d377e7f8bbe9af4a6c20ba28d8755d34b97"
-        },
-        "kink": {
-          "label": "Kink-extended + Kalman",
-          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "SB-002-kink.csv",
-          "bytes": 29271,
-          "sha256": "6b68587fe9c9b3d88c7fb2121e8c66465cf56b55225bf6580eae63bd27d85342"
-        }
-      },
       "description": "",
       "recording": "eyelink_02",
       "channels": {},
@@ -1477,24 +1320,6 @@
       "aliases": [
         "PZ0203"
       ],
-      "overlays": {
-        "standard": {
-          "label": "Cubic interpolation",
-          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "SB-003-standard.csv",
-          "bytes": 31445,
-          "sha256": "86050cb42cffad21e146ed607874ad46a306513959cec63499027200a131eba5"
-        },
-        "kink": {
-          "label": "Kink-extended + Kalman",
-          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "SB-003-kink.csv",
-          "bytes": 31301,
-          "sha256": "8270cb1327f0e479afcf3e184006f883a68350ff36640301b0258a4eca1ff55b"
-        }
-      },
       "description": "",
       "recording": "eyelink_02",
       "channels": {},
@@ -1537,24 +1362,6 @@
       "aliases": [
         "PZ0204"
       ],
-      "overlays": {
-        "standard": {
-          "label": "Cubic interpolation",
-          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "SB-004-standard.csv",
-          "bytes": 32412,
-          "sha256": "2a88ac73a100c4c184b98fca8c9c00d6983df0c9ae1672c1c4a064cc71970f73"
-        },
-        "kink": {
-          "label": "Kink-extended + Kalman",
-          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "SB-004-kink.csv",
-          "bytes": 32195,
-          "sha256": "3925cbcae62839a0ac0e65ffe226ec077519c3f6c4f615c60538554b40dd1bfa"
-        }
-      },
       "description": "",
       "recording": "eyelink_02",
       "channels": {},
@@ -1597,24 +1404,6 @@
       "aliases": [
         "PZ0205"
       ],
-      "overlays": {
-        "standard": {
-          "label": "Cubic interpolation",
-          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "SB-005-standard.csv",
-          "bytes": 31905,
-          "sha256": "9570ad4ea697053cd34dc69d957b80a93a74d7d56bda58d32f3eddb1187bc6e8"
-        },
-        "kink": {
-          "label": "Kink-extended + Kalman",
-          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "SB-005-kink.csv",
-          "bytes": 31157,
-          "sha256": "36be10a4962dbf08c1f05f717d36593237917c68993ffefb413d823687b015bd"
-        }
-      },
       "description": "",
       "recording": "eyelink_02",
       "channels": {},
@@ -1657,24 +1446,6 @@
       "aliases": [
         "PZ0902"
       ],
-      "overlays": {
-        "standard": {
-          "label": "Cubic interpolation",
-          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "SB-006-standard.csv",
-          "bytes": 33801,
-          "sha256": "eb077d11b664f4fe66da6c4185617c0ec4538de8b09a8721c062a8e104c6fc0b"
-        },
-        "kink": {
-          "label": "Kink-extended + Kalman",
-          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "SB-006-kink.csv",
-          "bytes": 35121,
-          "sha256": "a3cad8c3bffcac1ada2b072e6bdd6ff52674a7c57e9343d2d5720fe4abdb7796"
-        }
-      },
       "description": "",
       "recording": "eyelink_09",
       "channels": {},
@@ -1717,24 +1488,6 @@
       "aliases": [
         "PZ0903"
       ],
-      "overlays": {
-        "standard": {
-          "label": "Cubic interpolation",
-          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "SB-007-standard.csv",
-          "bytes": 44428,
-          "sha256": "f1560a9db67f40db6a2e4cb18c6a2d5ca5792a9d3601a5c96457699e6c833169"
-        },
-        "kink": {
-          "label": "Kink-extended + Kalman",
-          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "SB-007-kink.csv",
-          "bytes": 43977,
-          "sha256": "551cad735d126ebe6152cc724b9b5824a78916e1ea1f213ac6baf80310180441"
-        }
-      },
       "description": "",
       "recording": "eyelink_09",
       "channels": {},
@@ -1777,24 +1530,6 @@
       "aliases": [
         "PZ0906"
       ],
-      "overlays": {
-        "standard": {
-          "label": "Cubic interpolation",
-          "description": "Blinks detected and bridged by cubic interpolation with the default settings of pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "SB-008-standard.csv",
-          "bytes": 35830,
-          "sha256": "79ddd87c08b2bd560b34d2460419095637a65db4b95f693c76fe503499d3aaf3"
-        },
-        "kink": {
-          "label": "Kink-extended + Kalman",
-          "description": "Blink masks extended until the slope settles at the join, then bridged with a Kalman smoother in pypillometry.",
-          "link": "https://ihrke.github.io/pypillometry/",
-          "file": "SB-008-kink.csv",
-          "bytes": 36412,
-          "sha256": "7f4487880f8d31d76761afb2f7a0b004d522ae1451fd293b2527a89bf8fd5108"
-        }
-      },
       "description": "",
       "recording": "eyelink_09",
       "channels": {},
