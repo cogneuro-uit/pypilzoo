@@ -44,7 +44,8 @@ def site(tmp_path, monkeypatch):
         f"{t},400,1,380,1" for t in time[450:950]) + "\n")
     recording = dict(entry(data / "rec_01.h5"), id="rec_01", format="zoo-hdf5", dataset="test",
                      url=(data / "rec_01.h5").as_uri(), tracker="Test tracker", sampling_rate=100.0,
-                     measure="Area", eyes=["left", "right"], start=0.0, end=9990.0)
+                     measure="Area", eyes=["left", "right"], start=0.0, end=9990.0,
+                     description="Test session")
 
     def specimen(sid, animal, start, end, **fields):
         return dict(dict(id=sid, animals=[dict(id=animal, role="example")], signature=animal,
@@ -55,7 +56,7 @@ def site(tmp_path, monkeypatch):
         "blink": dict(id="blink", title="Blink", subtitle="Brief loss", eye="both"),
         "drift": dict(id="drift", title="Drift", subtitle="Ratio", eye="ratio")},
         datasets={}, recordings={"rec_01": recording}, specimens=[
-            specimen("B-001", "blink", 2000.0, 2300.0, featured=True, aliases=["OLD1"],
+            specimen("B-001", "blink", 2000.0, 2300.0, featured=True, aliases=["OLD1"], description="A clean gap",
                      **entry(data / "B-001.csv")),
             specimen("D-001", "drift", 5000.0, 9000.0, **entry(data / "D-001.csv"))])
     (data / "catalog.json").write_text(json.dumps(catalog))

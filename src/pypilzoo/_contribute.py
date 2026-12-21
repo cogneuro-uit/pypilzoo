@@ -27,7 +27,7 @@ FIELDS = ("eye", "contributor", "tracker", "measure", "sampling_rate")
 
 
 def draft_contribution(data=None, *, time_ms=None, left=None, right=None, window=None, animal=None,
-                       role="example", note=None, eye=None, tracker=None, measure=None,
+                       role=None, note=None, eye=None, tracker=None, measure=None,
                        sampling_rate=None, contributor=None, units=None, events=None, context=None):
     """A draft specimen for the zoo, to check with ``plot()`` and send in with ``report()``.
 
@@ -45,8 +45,9 @@ def draft_contribution(data=None, *, time_ms=None, left=None, right=None, window
         start and end of the artifact, in ms or as strings such as ``"12.3 s"``
     animal : str, optional
         the artifact it shows, e.g. ``"blink"``; leave it out if unsure
-    role : str
-        ``"example"``, ``"comparison"`` or ``"uncertain"``
+    role : str, optional
+        ``"example"`` (default with `animal`), ``"comparison"`` or
+        ``"uncertain"``; without `animal`, the new role of the first label
     note : str, optional
         what you see, in your own words
     eye : str, optional
@@ -80,8 +81,10 @@ def draft_contribution(data=None, *, time_ms=None, left=None, right=None, window
     samples = _samples(samples)
 
     if animal is not None:
-        info["animals"] = [dict(id=animal, role=role)] if animal else []
+        info["animals"] = [dict(id=animal, role=role or "example")] if animal else []
     info.setdefault("animals", [])
+    if role is not None and animal is None and info["animals"]:
+        info["animals"] = [dict(info["animals"][0], role=role)] + info["animals"][1:]
     given = dict(eye=eye, tracker=tracker, measure=measure, contributor=contributor, note=note,
                  sampling_rate=None if sampling_rate is None else float(sampling_rate))
     info.update({k: v for k, v in given.items() if v is not None})
@@ -181,12 +184,13 @@ def _from_trace(trace):
     info["animals"] = list(i.get("animals") or [])
     info["channels"] = i.get("channels") or {c: dict(label=c, unit=u) for c, u in trace.units.items()}
     info["events"] = trace.events.to_dict("records")
-    if i.get("description"):
-        info["note"] = i["description"]
     if "dataset" in i and "format" in i:
         info["recording"] = f"{i['dataset']}/{i['id']}"
-    elif (i.get("source") or {}).get("recording"):
-        info.update(recording=i["source"]["recording"], context_ms=i["source"].get("context_ms", 300.0))
+    else:
+        if i.get("description"):
+            info["note"] = i["description"]
+        if (i.get("source") or {}).get("recording"):
+            info.update(recording=i["source"]["recording"], context_ms=i["source"].get("context_ms", 300.0))
     if len(trace.windows) == 1:
         info["window_ms"] = [float(trace.windows.start[0]), float(trace.windows.end[0])]
     return info

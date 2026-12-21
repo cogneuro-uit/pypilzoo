@@ -56,6 +56,8 @@ def test_report_and_read_back(tmp_path, zoo, capsys, monkeypatch):
     assert query["tracker"] == ["Tobii, 500 Hz"] and query["observation"] == ["Odd dip"]
     assert path.name in query["figure"][0]
 
+    relabelled = pz.draft_contribution(pz.draft_contribution(path, animal="comb"), role="uncertain")
+    assert relabelled.info["animals"] == [dict(id="comb", role="uncertain")]
     again = pz.draft_contribution(path, animal="comb", role="uncertain")
     assert again.data.equals(draft.data) and list(again.events.label) == ["onset"]
     assert again.info["note"] == "Odd dip" and again.info["tracker"] == "Tobii"
@@ -66,10 +68,16 @@ def test_draft_from_a_recording(site, zoo):
     draft = pz.draft_contribution(pz.recording("rec_01"), window=(4000, 4500), animal="blink", context="1 s")
     assert draft.data.time_ms.iloc[0] == 3000.0 and draft.data.time_ms.iloc[-1] == 5490.0
     assert draft.info["measure"] == "Area" and list(draft.events.label) == ["probe"]
+    assert "note" not in draft.info
     folder = draft.save(zoo, "B-002")
     assert front(folder)["source"] == dict(recording="test/rec_01", window_ms=[4000.0, 4500.0], context_ms=1000.0)
     assert front(folder)["channels"] == dict(luminance=dict(label="luminance", unit="cd/m2"))
     assert pz.draft_contribution(folder).data.equals(draft.data)
+
+
+def test_draft_from_a_specimen(site):
+    draft = pz.draft_contribution(pz.specimen("B-001"))
+    assert draft.info["note"] == "A clean gap" and draft.info["window_ms"] == [2000.0, 2300.0]
 
 
 def test_needs_time_and_pupil():
