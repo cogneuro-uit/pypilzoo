@@ -37,14 +37,13 @@ def test_recording_is_cached_and_checked(site):
     assert len(pz.recording("rec_01").data) == 1000
 
 
-def test_downloads_are_announced(site, capsys, caplog):
+def test_downloads_are_announced(site, capsys):
     pz.specimen("B-001")
     assert f"B-001.csv (0.0 MB) to {pz.data_dir() / 'specimens'}" in capsys.readouterr().err
-    with caplog.at_level("INFO", logger="pypilzoo"):
-        pz.recording("rec_01")
-    assert "rec_01.h5" in caplog.text and not capsys.readouterr().err
+    pz.recording("rec_01")
+    assert "rec_01.h5" in capsys.readouterr().err
     pz.specimen("B-001")
-    assert "B-001" not in caplog.text
+    assert not capsys.readouterr().err
 
 
 def test_set_data_dir(site, tmp_path):

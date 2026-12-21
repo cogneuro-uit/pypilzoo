@@ -1,6 +1,5 @@
 """Downloads, verified against the catalog's checksums and kept in the data folder."""
 import hashlib
-import logging
 import os
 from pathlib import Path
 import sys
@@ -8,8 +7,7 @@ from urllib.request import Request, urlopen
 
 from . import __version__
 
-log = logging.getLogger(__package__)
-_state = {"data_dir": None, "announced": False}
+_state = {"data_dir": None}
 
 
 def data_dir():
@@ -35,12 +33,7 @@ def fetch(url, entry, folder):
     if (path.exists() and path.stat().st_size == entry["bytes"]
             and checked.exists() and checked.read_text() == entry["sha256"]):
         return path
-    message = f"Downloading {entry['file']} ({entry['bytes'] / 1e6:.1f} MB) to {path.parent}"
-    if _state["announced"]:
-        log.info(message)
-    else:
-        print(f"{message}. Change the folder with pypilzoo.set_data_dir().", file=sys.stderr)
-        _state["announced"] = True
+    print(f"Downloading {entry['file']} ({entry['bytes'] / 1e6:.1f} MB) to {path.parent}", file=sys.stderr)
     path.parent.mkdir(parents=True, exist_ok=True)
     partial = path.with_name(path.name + ".part")
     digest = hashlib.sha256()

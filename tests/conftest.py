@@ -17,7 +17,6 @@ def entry(path):
 @pytest.fixture
 def site(tmp_path, monkeypatch):
     pz.set_data_dir(tmp_path / "data")
-    pz._files._state["announced"] = False
     data = tmp_path / "site/data"
     data.mkdir(parents=True)
     time = np.arange(0, 10000, 10.0)
