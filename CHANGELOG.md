@@ -1,32 +1,23 @@
 # Changelog
 
-All notable changes to pypilzoo. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
-[Semantic Versioning](https://semver.org/).
-
-## [Unreleased]
+## Unreleased
 
 ### Added
 
-- `datasets()`: the datasets the recordings come from, with title, authors,
-  DOI, license, URL and description, for citing them.
-- `recordings()` has a column `bytes`, the size of each recording's file.
+- `datasets()`: the datasets the recordings come from
+- `recordings()` has a column `bytes`
 
 ### Changed
 
-- The docstrings of `catalog()` and `Trace.info` say that they are the zoo's
-  raw data and change with its catalog format. Use the other functions for a
-  stable interface.
+- Updated docstrings of `catalog()` and `Trace.info` 
 
-## [0.1.1] - 2026-12-21
+## 0.1.1
 
 ### Added
 
-- `recording_file(rid, download=True)`: the local file of a recording,
-  downloaded and checked if needed. With `download=False`, the file if it is
-  already here and checked, otherwise `None`.
+- `recording_file(rid, download=True)`: the local file of a recording
 
-## [0.1] - 2026-12-21
+## 0.1
 
 First release.
 
@@ -42,6 +33,3 @@ First release.
   `~/.local/share/pypilzoo`, or in a folder set with `set_data_dir()`.
 - `set_site()` reads another copy of the zoo, such as a local build.
 
-[Unreleased]: https://github.com/cogneuro-uit/pypilzoo/compare/v0.1.1...HEAD
-[0.1.1]: https://github.com/cogneuro-uit/pypilzoo/compare/v0.1...v0.1.1
-[0.1]: https://github.com/cogneuro-uit/pypilzoo/releases/tag/v0.1
