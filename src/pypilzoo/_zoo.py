@@ -180,9 +180,7 @@ def specimen(sid, context=None):
     if not s["recording"]:
         raise ValueError(f"{s['id']} has no recording to take context from")
     whole = recording(s["recording"]).data
-    pad = ms(context)
-    inside = whole.time_ms.ge(s["start"] - pad) & whole.time_ms.lt(s["end"] + pad)
-    return Trace(s["id"], whole[inside].reset_index(drop=True), info, _windows([s]))
+    return Trace(s["id"], _excerpt(whole, s["start"], s["end"], ms(context)), info, _windows([s]))
 
 
 def example(animal):
@@ -257,6 +255,11 @@ def _read_hdf5(path):
                                          if "description" in v.attrs else {}))
                               for k, v in h5["setup"].items()}
     return data, attrs, extra
+
+
+def _excerpt(samples, start, end, pad):
+    """The samples in ``[start - pad, end + pad)``, as the zoo cuts specimens from recordings."""
+    return samples[samples.time_ms.ge(start - pad) & samples.time_ms.lt(end + pad)].reset_index(drop=True)
 
 
 def _windows(items):

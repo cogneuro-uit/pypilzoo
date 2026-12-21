@@ -128,7 +128,7 @@ class Trace:
         from ._contribute import report
         return report(self, folder, browser)
 
-    def save(self, zoo, id):
+    def save(self, zoo, id, recording=None):
         """Write this trace as specimen `id` into a local checkout of the zoo.
 
         Parameters
@@ -137,6 +137,10 @@ class Trace:
             the pupil-zoo repository
         id : str
             the new specimen's ID, e.g. ``"B-009"``
+        recording : str, optional
+            for a draft with an external recording: the zoo recording
+            (``"dataset/id"``) it has been registered as, to refer to that
+            instead
 
         Returns
         -------
@@ -144,4 +148,4 @@ class Trace:
             the specimen folder, ``collection/specimens/<id>``
         """
         from ._contribute import save
-        return save(self, zoo, id)
+        return save(self, zoo, id, recording)

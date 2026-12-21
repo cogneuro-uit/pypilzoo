@@ -83,3 +83,46 @@ def test_draft_from_a_specimen(site):
 def test_needs_time_and_pupil():
     with pytest.raises(ValueError, match="time_ms"):
         pz.draft_contribution(dict(time_ms=[0, 1]))
+
+
+def test_draft_with_an_external_recording(tmp_path, zoo, capsys):
+    whole = arrays()
+    written = pz.write_zoo_hdf5(tmp_path / "rec.h5", whole, units={"gaze_x_left": "px"})
+    url = "https://doi.org/10.1234/rec"
+    draft = pz.draft_contribution(whole, window=(400, 480), context=100, animal="blink", tracker="Tobii",
+                                  recording=dict(url=url, license="CC-BY-4.0", path=tmp_path / "rec.h5"))
+    external = dict(url=url, file="rec.h5", bytes=written["bytes"], sha256=written["sha256"], format="zoo-hdf5",
+                    license="CC-BY-4.0")
+    assert draft.info["external"] == external and draft.info["context_ms"] == 100.0
+    assert draft.data.time_ms.iloc[0] == 300.0 and draft.data.time_ms.iloc[-1] == 576.0
+
+    path = draft.report(tmp_path, browser=False)
+    figure = parse_qs(urlsplit(capsys.readouterr().out.split()[-1]).query)["figure"][0]
+    assert f"Recording: {url} (rec.h5, 0.0 MB, license CC-BY-4.0)" in figure
+    again = pz.draft_contribution(path)
+    assert again.info["external"] == external and again.data.equals(draft.data)
+
+    source = dict(external=external, window_ms=[400.0, 480.0], context_ms=100.0)
+    assert front(again.save(zoo, "B-010")) == dict(id="B-010", animals=[dict(id="blink", role="example")],
+                                                   tracker="Tobii", sampling_rate=250.0, source=source)
+    registered = front(again.save(zoo, "B-011", recording="contrib/rec"))
+    assert registered["source"] == dict(recording="contrib/rec", window_ms=[400.0, 480.0], context_ms=100.0)
+    assert "tracker" not in registered
+
+
+def test_external_recording_is_checked(tmp_path, zoo):
+    pz.write_zoo_hdf5(tmp_path / "rec.h5", arrays())
+    other = dict(arrays(), pupil_left=np.full(500, 6.0))
+    recording = dict(url="https://example.org/rec", license="CC0", path=tmp_path / "rec.h5")
+    with pytest.raises(ValueError, match="not those of"):
+        pz.draft_contribution(other, window=(400, 480), recording=recording)
+    with pytest.raises(ValueError, match="window"):
+        pz.draft_contribution(arrays(), recording=recording)
+    with pytest.raises(ValueError, match="does not match"):
+        pz.draft_contribution(arrays(), window=(400, 480), recording=dict(recording, bytes=1))
+    with pytest.raises(ValueError, match="license"):
+        pz.draft_contribution(arrays(), window=(400, 480), recording=dict(url="x", file="r.h5", bytes=1, sha256="0"))
+    with pytest.raises(ValueError, match="Unknown"):
+        pz.draft_contribution(arrays(), window=(400, 480), recording=dict(recording, doi="x"))
+    with pytest.raises(ValueError, match="external"):
+        pz.draft_contribution(arrays(), window=(400, 480)).save(zoo, "B-012", recording="contrib/rec")

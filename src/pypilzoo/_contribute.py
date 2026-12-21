@@ -18,17 +18,21 @@ import yaml
 
 from . import __version__
 from ._catalog import catalog
+from ._files import file_entry
 from ._time import ms
 from ._trace import Trace, _samples
-from ._zoo import _windows
+from ._zoo import _excerpt, _windows, read_zoo_hdf5
 
 REPOSITORY = "https://github.com/cogneuro-uit/pupil-zoo"
 FIELDS = ("eye", "contributor", "tracker", "measure", "sampling_rate")
+SOURCES = ("recording", "external")  # a zoo recording ("dataset/id") or one in another archive
+EXTERNAL = ("url", "download", "file", "bytes", "sha256", "format", "license", "description")
 
 
 def draft_contribution(data=None, *, time_ms=None, left=None, right=None, window=None, animal=None,
                        role=None, note=None, eye=None, tracker=None, measure=None,
-                       sampling_rate=None, contributor=None, units=None, events=None, context=None):
+                       sampling_rate=None, contributor=None, units=None, events=None, context=None,
+                       recording=None):
     """A draft specimen for the zoo, to check with ``plot()`` and send in with ``report()``.
 
     Parameters
@@ -61,8 +65,16 @@ def draft_contribution(data=None, *, time_ms=None, left=None, right=None, window
     events : optional
         markers with ``time_ms`` and ``label``, e.g. a list of pairs
     context : float or str, optional
-        for a whole zoo recording: the time kept before and after `window`
-        (default 300 ms)
+        for a whole zoo recording or with `recording`: the time kept before and
+        after `window` (default 300 ms)
+    recording : dict, optional
+        the whole recording in an archive such as Figshare or Zenodo, on whose
+        clock `data` and `window` are: ``url`` (its citable page), ``license``
+        and ``file``, ``bytes`` and ``sha256``, or ``path`` to the local file
+        to take these from and to check the samples against. Optionally
+        ``download`` (direct URL of the file), ``format`` (default
+        ``"zoo-hdf5"``, see :func:`pypilzoo.write_zoo_hdf5`) and
+        ``description``.
 
     Returns
     -------
@@ -95,12 +107,20 @@ def draft_contribution(data=None, *, time_ms=None, left=None, right=None, window
         info["events"] = pd.DataFrame(events, columns=["time_ms", "label"]).to_dict("records")
     if window is not None:
         info["window_ms"] = [ms(window[0]), ms(window[1])]
+    path = None
+    if recording is not None:
+        info.pop("recording", None)
+        info["external"], path = _external(recording)
 
-    if info.get("recording") and info.get("window_ms"):
+    if any(info.get(k) for k in SOURCES) and info.get("window_ms"):
         start, end = info["window_ms"]
         pad = info["context_ms"] = ms(context) if context is not None else info.get("context_ms", 300.0)
-        samples = samples[samples.time_ms.ge(start - pad) & samples.time_ms.lt(end + pad)].reset_index(drop=True)
+        samples = _excerpt(samples, start, end, pad)
         info["events"] = [e for e in info.get("events") or [] if start - pad <= e["time_ms"] < end + pad]
+        if path is not None and info["external"]["format"] == "zoo-hdf5":
+            _check_excerpt(samples, path, start, end, pad)
+    elif info.get("external"):
+        raise ValueError("Give the window of the artifact on the recording's clock")
     else:
         info.pop("recording", None)
         info.pop("context_ms", None)
@@ -129,19 +149,28 @@ def report(trace, folder=".", browser=True):
     return path
 
 
-def save(trace, zoo, sid):
+def save(trace, zoo, sid, recording=None):
     """Write the draft as specimen `sid` into ``collection/specimens`` of a zoo checkout.
 
-    Returns the specimen folder.
+    With `recording` (``"dataset/id"``), a draft's external recording is
+    referred to as that zoo recording instead. Returns the specimen folder.
     """
     if not re.fullmatch(r"[A-Z]+-[0-9]{3,}", sid):
         raise ValueError(f"Use an ID such as 'B-009', not {sid!r}")
+    trace = _draft(trace)
+    if recording is not None:
+        if not trace.info.get("external"):
+            raise ValueError("Only a draft with an external recording can be filed under a zoo recording")
+        if not re.fullmatch(r"[^/\s]+/[^/\s]+", recording):
+            raise ValueError(f"Use a recording such as 'dataset/id', not {recording!r}")
+        info = {k: v for k, v in trace.info.items() if k != "external"}
+        trace = Trace(trace.id, trace.data, dict(info, recording=recording), trace.windows)
     specimens = Path(zoo) / "collection" / "specimens"
     if not specimens.is_dir():
         raise FileNotFoundError(f"{specimens} does not exist. Is {zoo} a pupil-zoo checkout?")
     folder = specimens / sid
     folder.mkdir()
-    for name, text in _files(_draft(trace), sid).items():
+    for name, text in _files(trace, sid).items():
         (folder / name).write_text(text)
     return folder
 
@@ -150,10 +179,41 @@ def issue_url(trace, attachment):
     """The zoo's "Report a sighting" issue form, filled in from the draft."""
     animals = [a["id"] for a in trace.info["animals"]]
     tracker = ", ".join(filter(None, [trace.info.get("tracker"), f"{trace.info['sampling_rate']:g} Hz"]))
+    figure = f"Samples: {attachment} (made with pypilzoo {__version__})\n"
+    if external := trace.info.get("external"):
+        figure += (f"Recording: {external['url']} ({external['file']}, {external['bytes'] / 1e6:.1f} MB, "
+                   f"license {external['license']})\n")
     fields = dict(template="sighting.yml", title=f"Sighting: {', '.join(animals) or 'new specimen'}",
                   ref=", ".join(animals), tracker=tracker, observation=trace.info.get("note", ""),
-                  figure=f"Samples: {attachment} (made with pypilzoo {__version__})\n\n")
+                  figure=figure + "\n")
     return f"{catalog().get('repository', REPOSITORY)}/issues/new?{urlencode(fields)}"
+
+
+def _external(recording):
+    """The reference to a recording in another archive, and its local path if given."""
+    given = dict(recording)
+    path = given.pop("path", None)
+    if unknown := sorted(set(given) - set(EXTERNAL)):
+        raise ValueError(f"Unknown keys of the recording: {unknown}. Known: path, {', '.join(EXTERNAL)}")
+    external = dict(format="zoo-hdf5")
+    if path is not None:
+        local = file_entry(path)
+        if any(k in given and given[k] != local[k] for k in ("bytes", "sha256")):
+            raise ValueError(f"{path} does not match the bytes and sha256 given")
+        external.update(local)
+    external.update(given)
+    if missing := [k for k in ("url", "license", "file", "bytes", "sha256") if k not in external]:
+        raise ValueError(f"Give the recording's {', '.join(missing)}, or its path")
+    return {k: external[k] for k in EXTERNAL if k in external}, path
+
+
+def _check_excerpt(samples, path, start, end, pad):
+    """Fail unless `samples` are the samples of the zoo HDF5 file `path` in the window."""
+    whole = _excerpt(read_zoo_hdf5(path).data, start, end, pad)
+    shared = [c for c in samples if c in whole]
+    if len(whole) != len(samples) or not all(
+            np.array_equal(whole[c].to_numpy(float), samples[c].to_numpy(float), equal_nan=True) for c in shared):
+        raise ValueError(f"The samples are not those of {path} in [{start - pad}, {end + pad}) ms")
 
 
 def _draft(trace):
@@ -174,8 +234,9 @@ def _from_trace(trace):
     else:
         if i.get("description"):
             info["note"] = i["description"]
-        if (i.get("source") or {}).get("recording"):
-            info.update(recording=i["source"]["recording"], context_ms=i["source"].get("context_ms", 300.0))
+        source = i.get("source") or {}
+        if any(source.get(k) for k in SOURCES):
+            info.update({k: source[k] for k in SOURCES if source.get(k)}, context_ms=source.get("context_ms", 300.0))
     if len(trace.windows) == 1:
         info["window_ms"] = [float(trace.windows.start[0]), float(trace.windows.end[0])]
     return info
@@ -188,9 +249,8 @@ def _files(trace, sid=None):
     front["animals"] = info["animals"]
     own = ("eye", "contributor") if info.get("recording") else FIELDS  # the recording has the rest
     front.update({k: info[k] for k in own if info.get(k) is not None})
-    if info.get("recording"):
-        front["source"] = dict(recording=info["recording"], window_ms=info["window_ms"],
-                               context_ms=info["context_ms"])
+    if source := {k: info[k] for k in SOURCES if info.get(k)}:
+        front["source"] = dict(source, window_ms=info["window_ms"], context_ms=info["context_ms"])
     elif info.get("window_ms"):
         front["window_ms"] = info["window_ms"]
     channels = {c: ch for c, ch in (info.get("channels") or {}).items() if c in trace.data}
@@ -216,7 +276,7 @@ def _read(path):
     info = {k: front[k] for k in ("animals", "channels", "window_ms") + FIELDS if k in front}
     if "source" in front:
         source = front["source"]
-        info.update(recording=source["recording"], window_ms=source.get("window_ms"),
+        info.update({k: source[k] for k in SOURCES if k in source}, window_ms=source.get("window_ms"),
                     context_ms=source.get("context_ms", 300.0))
     if note.strip():
         info["note"] = note.strip()
