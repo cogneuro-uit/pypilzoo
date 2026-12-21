@@ -138,9 +138,9 @@ class Trace:
         id : str
             the new specimen's ID, e.g. ``"B-009"``
         recording : str, optional
-            for a draft with an external recording: the zoo recording
-            (``"dataset/id"``) it has been registered as, to refer to that
-            instead
+            for a draft with an external recording: the ID of the zoo
+            recording it has been registered as (e.g. ``"eyelink_02"``), to
+            refer to that instead
 
         Returns
         -------

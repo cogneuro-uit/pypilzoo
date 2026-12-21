@@ -93,10 +93,10 @@ pz.draft_contribution(pz.recording("eyelink_04"), window=(52100, 52800),
 A draft taken from a zoo recording keeps `context` (300 ms) around the window
 and refers to the recording instead of standing alone. A draft with an
 external recording keeps that reference, or refers to a zoo recording once
-the archive is registered as a dataset:
+the archive is registered as a zoo recording, with the same file:
 
 ```python
-s.save("../pupil-zoo", "B-010", recording="contrib-smith/rec")
+s.save("../pupil-zoo", "B-010", recording="smith_01")
 ```
 
 ## License

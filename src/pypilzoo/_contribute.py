@@ -25,8 +25,8 @@ from ._zoo import _excerpt, _windows, read_zoo_hdf5
 
 REPOSITORY = "https://github.com/cogneuro-uit/pupil-zoo"
 FIELDS = ("eye", "contributor", "tracker", "measure", "sampling_rate")
-SOURCES = ("recording", "external")  # a zoo recording ("dataset/id") or one in another archive
-EXTERNAL = ("url", "download", "file", "bytes", "sha256", "format", "license", "description")
+SOURCES = ("recording", "external")  # a zoo recording (its ID) or one in another archive
+EXTERNAL = ("url", "download", "file", "bytes", "sha256", "format", "license", "authors", "description")
 
 
 def draft_contribution(data=None, *, time_ms=None, left=None, right=None, window=None, animal=None,
@@ -73,8 +73,8 @@ def draft_contribution(data=None, *, time_ms=None, left=None, right=None, window
         and ``file``, ``bytes`` and ``sha256``, or ``path`` to the local file
         to take these from and to check the samples against. Optionally
         ``download`` (direct URL of the file), ``format`` (default
-        ``"zoo-hdf5"``, see :func:`pypilzoo.write_zoo_hdf5`) and
-        ``description``.
+        ``"zoo-hdf5"``, see :func:`pypilzoo.write_zoo_hdf5`), ``authors``
+        and ``description``. Needs `measure`.
 
     Returns
     -------
@@ -111,6 +111,8 @@ def draft_contribution(data=None, *, time_ms=None, left=None, right=None, window
     if recording is not None:
         info.pop("recording", None)
         info["external"], path = _external(recording)
+    if info.get("external") and not info.get("measure"):
+        raise ValueError("Give the measure of the pupil, e.g. measure='Pupil diameter (mm)'")
 
     if any(info.get(k) for k in SOURCES) and info.get("window_ms"):
         start, end = info["window_ms"]
@@ -152,22 +154,18 @@ def report(trace, folder=".", browser=True):
 def save(trace, zoo, sid, recording=None):
     """Write the draft as specimen `sid` into ``collection/specimens`` of a zoo checkout.
 
-    With `recording` (``"dataset/id"``), a draft's external recording is
-    referred to as that zoo recording instead. Returns the specimen folder.
+    With `recording` (an ID such as ``"eyelink_02"``), a draft's external
+    recording is referred to as that zoo recording instead, which must be in
+    the checkout with the same file. Returns the specimen folder.
     """
     if not re.fullmatch(r"[A-Z]+-[0-9]{3,}", sid):
         raise ValueError(f"Use an ID such as 'B-009', not {sid!r}")
     trace = _draft(trace)
-    if recording is not None:
-        if not trace.info.get("external"):
-            raise ValueError("Only a draft with an external recording can be filed under a zoo recording")
-        if not re.fullmatch(r"[^/\s]+/[^/\s]+", recording):
-            raise ValueError(f"Use a recording such as 'dataset/id', not {recording!r}")
-        info = {k: v for k, v in trace.info.items() if k != "external"}
-        trace = Trace(trace.id, trace.data, dict(info, recording=recording), trace.windows)
     specimens = Path(zoo) / "collection" / "specimens"
     if not specimens.is_dir():
         raise FileNotFoundError(f"{specimens} does not exist. Is {zoo} a pupil-zoo checkout?")
+    if recording is not None:
+        trace = _registered(trace, Path(zoo) / "collection" / "recordings", recording)
     folder = specimens / sid
     folder.mkdir()
     for name, text in _files(trace, sid).items():
@@ -204,7 +202,25 @@ def _external(recording):
     external.update(given)
     if missing := [k for k in ("url", "license", "file", "bytes", "sha256") if k not in external]:
         raise ValueError(f"Give the recording's {', '.join(missing)}, or its path")
+    if not all(external[k].startswith("https://") for k in ("url", "download") if k in external):
+        raise ValueError("The recording's url and download must start with https://")
     return {k: external[k] for k in EXTERNAL if k in external}, path
+
+
+def _registered(trace, recordings, rid):
+    """The draft referring to zoo recording `rid` instead of its external recording, which must be that file."""
+    external = trace.info.get("external")
+    if not external:
+        raise ValueError("Only a draft with an external recording can be filed under a zoo recording")
+    if not re.fullmatch(r"[a-z][a-z0-9_-]*", rid):
+        raise ValueError(f"Use a recording ID such as 'eyelink_02', not {rid!r}")
+    path = recordings / f"{rid}.yaml"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} does not exist. Register the recording first.")
+    if (yaml.safe_load(path.read_text()) or {}).get("sha256") != external["sha256"]:
+        raise ValueError(f"{rid} is not the draft's recording {external['file']}: their sha256 differ")
+    info = {k: v for k, v in trace.info.items() if k != "external"}
+    return Trace(trace.id, trace.data, dict(info, recording=rid), trace.windows)
 
 
 def _check_excerpt(samples, path, start, end, pad):

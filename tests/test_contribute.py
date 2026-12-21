@@ -90,7 +90,7 @@ def test_draft_with_an_external_recording(tmp_path, zoo, capsys):
     written = pz.write_zoo_hdf5(tmp_path / "rec.h5", whole, units={"gaze_x_left": "px"})
     url = "https://doi.org/10.1234/rec"
     draft = pz.draft_contribution(whole, window=(400, 480), context=100, animal="blink", tracker="Tobii",
-                                  recording=dict(url=url, license="CC-BY-4.0", path=tmp_path / "rec.h5"))
+                                  measure="Pupil diameter (mm)", recording=dict(url=url, license="CC-BY-4.0", path=tmp_path / "rec.h5"))
     external = dict(url=url, file="rec.h5", bytes=written["bytes"], sha256=written["sha256"], format="zoo-hdf5",
                     license="CC-BY-4.0")
     assert draft.info["external"] == external and draft.info["context_ms"] == 100.0
@@ -104,25 +104,42 @@ def test_draft_with_an_external_recording(tmp_path, zoo, capsys):
 
     source = dict(external=external, window_ms=[400.0, 480.0], context_ms=100.0)
     assert front(again.save(zoo, "B-010")) == dict(id="B-010", animals=[dict(id="blink", role="example")],
-                                                   tracker="Tobii", sampling_rate=250.0, source=source)
-    registered = front(again.save(zoo, "B-011", recording="contrib/rec"))
-    assert registered["source"] == dict(recording="contrib/rec", window_ms=[400.0, 480.0], context_ms=100.0)
-    assert "tracker" not in registered
+                                                   tracker="Tobii", measure="Pupil diameter (mm)",
+                                                   sampling_rate=250.0, source=source)
+    (zoo / "collection/recordings").mkdir()
+    with pytest.raises(FileNotFoundError, match="Register"):
+        again.save(zoo, "B-011", recording="smith_01")
+    (zoo / "collection/recordings/smith_01.yaml").write_text(f"id: smith_01\nsha256: {'0' * 64}\n")
+    with pytest.raises(ValueError, match="sha256 differ"):
+        again.save(zoo, "B-011", recording="smith_01")
+    (zoo / "collection/recordings/smith_01.yaml").write_text(f"id: smith_01\nsha256: {written['sha256']}\n")
+    registered = front(again.save(zoo, "B-011", recording="smith_01"))
+    assert registered["source"] == dict(recording="smith_01", window_ms=[400.0, 480.0], context_ms=100.0)
+    assert "tracker" not in registered and "measure" not in registered
 
 
 def test_external_recording_is_checked(tmp_path, zoo):
     pz.write_zoo_hdf5(tmp_path / "rec.h5", arrays())
     other = dict(arrays(), pupil_left=np.full(500, 6.0))
     recording = dict(url="https://example.org/rec", license="CC0", path=tmp_path / "rec.h5")
+    given = dict(window=(400, 480), measure="Area", recording=recording)
     with pytest.raises(ValueError, match="not those of"):
-        pz.draft_contribution(other, window=(400, 480), recording=recording)
+        pz.draft_contribution(other, **given)
     with pytest.raises(ValueError, match="window"):
-        pz.draft_contribution(arrays(), recording=recording)
+        pz.draft_contribution(arrays(), **dict(given, window=None))
+    with pytest.raises(ValueError, match="measure"):
+        pz.draft_contribution(arrays(), **dict(given, measure=None))
     with pytest.raises(ValueError, match="does not match"):
-        pz.draft_contribution(arrays(), window=(400, 480), recording=dict(recording, bytes=1))
+        pz.draft_contribution(arrays(), **dict(given, recording=dict(recording, bytes=1)))
     with pytest.raises(ValueError, match="license"):
-        pz.draft_contribution(arrays(), window=(400, 480), recording=dict(url="x", file="r.h5", bytes=1, sha256="0"))
+        pz.draft_contribution(arrays(), **dict(given, recording=dict(url="https://x", file="r.h5", bytes=1, sha256="0")))
+    with pytest.raises(ValueError, match="https"):
+        pz.draft_contribution(arrays(), **dict(given, recording=dict(recording, download="http://x/rec.h5")))
     with pytest.raises(ValueError, match="Unknown"):
-        pz.draft_contribution(arrays(), window=(400, 480), recording=dict(recording, doi="x"))
+        pz.draft_contribution(arrays(), **dict(given, recording=dict(recording, doi="x")))
+    draft = pz.draft_contribution(arrays(), **dict(given, recording=dict(recording, authors=["A. Person"])))
+    assert draft.info["external"]["authors"] == ["A. Person"]
     with pytest.raises(ValueError, match="external"):
-        pz.draft_contribution(arrays(), window=(400, 480)).save(zoo, "B-012", recording="contrib/rec")
+        pz.draft_contribution(arrays(), window=(400, 480)).save(zoo, "B-012", recording="smith_01")
+    with pytest.raises(ValueError, match="eyelink_02"):
+        draft.save(zoo, "B-012", recording="contrib/rec")
