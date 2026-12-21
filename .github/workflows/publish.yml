@@ -1,4 +1,5 @@
 # Build the package and upload it to PyPI when a GitHub release is published.
+# The upload uses PyPI's trusted publishing for this workflow, no token.
 #
 # Before creating the release, set __version__ in src/pypilzoo/__init__.py to
 # the tag without the "v" (tag v0.1 for version 0.1); the workflow fails if
@@ -15,6 +16,10 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -41,7 +46,4 @@ jobs:
           python -c "import pypilzoo as pz; print(pz.__version__, len(pz.catalog()['specimens']))"
       - name: Upload to PyPI
         if: github.event_name == 'release'
-        env:
-          TWINE_USERNAME: __token__
-          TWINE_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
-        run: twine upload dist/*
+        uses: pypa/gh-action-pypi-publish@release/v1
