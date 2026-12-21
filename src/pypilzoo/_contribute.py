@@ -19,7 +19,7 @@ import yaml
 from . import __version__
 from ._catalog import catalog
 from ._time import ms
-from ._trace import EYES, Trace
+from ._trace import Trace, _samples
 from ._zoo import _windows
 
 REPOSITORY = "https://github.com/cogneuro-uit/pupil-zoo"
@@ -158,21 +158,6 @@ def issue_url(trace, attachment):
 
 def _draft(trace):
     return trace if trace.info.get("draft") else draft_contribution(trace)
-
-
-def _samples(samples):
-    """Zoo columns: time, pupil and validity per eye, then the rest; sorted by time."""
-    eyes = [eye for eye in EYES if f"pupil_{eye}" in samples]
-    if "time_ms" not in samples or not eyes:
-        raise ValueError("Give time_ms and pupil_left and/or pupil_right")
-    for eye in eyes:
-        valid = samples[f"pupil_{eye}"].notna()
-        if f"valid_{eye}" in samples:
-            valid &= samples[f"valid_{eye}"].eq(1)
-        samples[f"valid_{eye}"] = valid.astype(int)
-    first = ["time_ms"] + [f"{kind}_{eye}" for eye in eyes for kind in ("pupil", "valid")]
-    samples = samples[first + [c for c in samples if c not in first]]
-    return samples.sort_values("time_ms", ignore_index=True)
 
 
 def _from_trace(trace):
