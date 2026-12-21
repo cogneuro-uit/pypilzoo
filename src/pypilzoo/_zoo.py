@@ -157,7 +157,8 @@ def specimen(sid, context=None):
     context : float or str, optional
         time before and after the window, e.g. ``"2 s"`` (numbers in ms).
         By default the specimen's own excerpt with its extra columns. With
-        `context`, cut from the whole recording.
+        `context`, cut from the whole recording, also from one outside the
+        zoo's recordings if it is a zoo HDF5 file with a direct download.
     """
     s = _specimen(sid)
     if s["kind"] != "trace":
@@ -166,9 +167,15 @@ def specimen(sid, context=None):
     if context is None:
         data = pd.read_csv(fetch(site_url("data/" + s["file"]), s, "specimens"))
         return Trace(s["id"], data, info, _windows([s]))
-    if not s["recording"]:
+    external = (s.get("source") or {}).get("external")
+    if s["recording"]:
+        whole = recording(s["recording"]).data
+    elif external:
+        if external["format"] != "zoo-hdf5":
+            raise NotImplementedError(f"pypilzoo cannot read {external['format']} yet")
+        whole = read_zoo_hdf5(_archive_file(external, f"recordings/{s['id']}")).data
+    else:
         raise ValueError(f"{s['id']} has no recording to take context from")
-    whole = recording(s["recording"]).data
     return Trace(s["id"], _excerpt(whole, s["start"], s["end"], ms(context)), info, _windows([s]))
 
 

@@ -42,6 +42,23 @@ def test_recording_is_cached_and_checked(site):
     assert len(pz.recording("rec_01").data) == 1000
 
 
+def test_specimen_from_an_external_recording(site):
+    path = site / "site/data/rec_01.h5"
+    external = dict(entry(path), url="https://doi.org/10.1/ext", download=path.as_uri(), format="zoo-hdf5",
+                    license="CC0")
+    pz.catalog()["specimens"][0].update(recording=None, source=dict(external=external))
+    trace = pz.specimen("B-001", context="1 s")
+    assert trace.data.time_ms.iloc[0] == 1000.0 and trace.data.time_ms.iloc[-1] == 3290.0
+    assert (pz.data_dir() / "recordings/B-001/rec_01.h5").exists()
+    del external["download"]
+    pz.set_data_dir(site / "elsewhere")
+    with pytest.raises(OSError, match="https://doi.org/10.1/ext"):
+        pz.specimen("B-001", context="1 s")
+    external.update(format="edf", download=path.as_uri())
+    with pytest.raises(NotImplementedError, match="edf"):
+        pz.specimen("B-001", context="1 s")
+
+
 def test_recording_file(site):
     path = pz.data_dir() / "recordings/rec_01/rec_01.h5"
     assert pz.recording_file("rec_01", download=False) is None
