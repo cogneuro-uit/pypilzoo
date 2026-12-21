@@ -8,7 +8,7 @@ downloads and checks its files, and returns them as pandas tables.
 >>> pz.animals()                           # doctest: +SKIP
 >>> pz.specimen("C-002").data                # doctest: +SKIP
 """
-__version__ = "0.1.2"
+__version__ = "0.2"
 
 from ._catalog import SITE, catalog, set_site, site_url
 from ._contribute import draft_contribution
