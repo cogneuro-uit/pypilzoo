@@ -59,6 +59,28 @@ it is. Instead of the keywords, `data` takes any columns by name, such as a
 dict of arrays or a DataFrame with `time_ms`, `pupil_<eye>` and extra
 columns like `gaze_x_left`, or a trace from the zoo. All samples given are kept.
 
+### Send in the whole recording
+
+The zoo can link the specimen to your whole recording. Write it as a zoo
+HDF5 file, put it into your own archive item (Figshare, Zenodo, ...) and give
+the item's URL and license:
+
+```python
+pz.write_zoo_hdf5("rec.h5", data, units={"gaze_x_left": "px"},
+                  events=markers, tracker="Tobii Spectrum",
+                  measure="Pupil diameter (mm)", sampling_rate=600)
+s = pz.draft_contribution(data, window=("12.3 s", "12.9 s"), context="2 s",
+                          animal="blink", recording=dict(
+                              url="https://doi.org/10.6084/m9.figshare.123",
+                              license="CC-BY-4.0", path="rec.h5"))
+s.report()
+```
+
+The draft keeps `context` around the window, takes size and checksum from
+`path` and checks that its samples are those of the file. `window` and
+`time_ms` are on the recording's clock. `pz.read_zoo_hdf5("rec.h5")` reads
+the file back as a `Trace`.
+
 Curators can write a draft straight into a checkout of the zoo, or read a zip
 from an issue and file it:
 
@@ -69,7 +91,13 @@ pz.draft_contribution(pz.recording("eyelink_04"), window=(52100, 52800),
 ```
 
 A draft taken from a zoo recording keeps `context` (300 ms) around the window
-and refers to the recording instead of standing alone.
+and refers to the recording instead of standing alone. A draft with an
+external recording keeps that reference, or refers to a zoo recording once
+the archive is registered as a dataset:
+
+```python
+s.save("../pupil-zoo", "B-010", recording="contrib-smith/rec")
+```
 
 ## License
 
