@@ -105,14 +105,6 @@ def specimen(sid, context=None):
     return Trace(s["id"], whole[inside].reset_index(drop=True), info, _windows([s]))
 
 
-def overlay(sid, key):
-    """A contributed overlay of a specimen, e.g. an interpolated trace."""
-    s = _specimen(sid)
-    if key not in s["overlays"]:
-        raise KeyError(f"{s['id']} has no overlay {key!r}. Known: {sorted(s['overlays'])}")
-    return pd.read_csv(fetch(site_url("data/" + s["overlays"][key]["file"]), s["overlays"][key], "specimens"))
-
-
 def example(animal):
     """The recording with the artifact's featured specimen, and the artifact's windows in it."""
     rows = specimens(animal)

@@ -14,7 +14,7 @@ from ._catalog import SITE, catalog, set_site, site_url
 from ._contribute import draft_contribution
 from ._files import cache_dir
 from ._trace import Trace
-from ._zoo import animals, example, overlay, plot, recording, recordings, specimen, specimens
+from ._zoo import animals, example, plot, recording, recordings, specimen, specimens
 
-__all__ = ["SITE", "Trace", "animals", "cache_dir", "catalog", "draft_contribution", "example", "overlay", "plot",
+__all__ = ["SITE", "Trace", "animals", "cache_dir", "catalog", "draft_contribution", "example", "plot",
            "recording", "recordings", "set_site", "site_url", "specimen", "specimens"]

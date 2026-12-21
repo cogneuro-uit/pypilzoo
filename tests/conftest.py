@@ -42,8 +42,6 @@ def site(tmp_path, monkeypatch):
                                     + "\n".join(rows) + "\n")
     (data / "D-001.csv").write_text("time_ms,pupil_left,valid_left,pupil_right,valid_right\n" + "\n".join(
         f"{t},400,1,380,1" for t in time[450:950]) + "\n")
-    (data / "B-001-cubic.csv").write_text("time_ms,pupil_left\n" + "\n".join(
-        f"{t},400" for t in time[150:270]) + "\n")
     recording = dict(entry(data / "rec_01.h5"), id="rec_01", format="zoo-hdf5", dataset="test",
                      url=(data / "rec_01.h5").as_uri(), tracker="Test tracker", sampling_rate=100.0,
                      measure="Area", eyes=["left", "right"], start=0.0, end=9990.0)
@@ -51,14 +49,13 @@ def site(tmp_path, monkeypatch):
     def specimen(sid, animal, start, end, **fields):
         return dict(dict(id=sid, animals=[dict(id=animal, role="example")], signature=animal,
                          recording="rec_01", kind="trace", start=start, end=end, pad=500,
-                         overlays={}, channels={}, events=[], views=[]), **fields)
+                         channels={}, events=[], views=[]), **fields)
 
     catalog = dict(schema_version=3, animals={
         "blink": dict(id="blink", title="Blink", subtitle="Brief loss", eye="both"),
         "drift": dict(id="drift", title="Drift", subtitle="Ratio", eye="ratio")},
         datasets={}, recordings={"rec_01": recording}, specimens=[
             specimen("B-001", "blink", 2000.0, 2300.0, featured=True, aliases=["OLD1"],
-                     overlays={"cubic": dict(entry(data / "B-001-cubic.csv"), label="Cubic", description="x")},
                      **entry(data / "B-001.csv")),
             specimen("D-001", "drift", 5000.0, 9000.0, **entry(data / "D-001.csv"))])
     (data / "catalog.json").write_text(json.dumps(catalog))

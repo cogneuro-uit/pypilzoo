@@ -49,10 +49,6 @@ def test_example_keeps_the_artifact_windows(site):
     assert trace.id == "rec_01" and list(trace.windows.id) == ["D-001"]
 
 
-def test_overlay(site):
-    assert (pz.overlay("B-001", "cubic").pupil_left == 400).all()
-
-
 def test_offline_falls_back(site, tmp_path):
     pz.set_site(tmp_path / "missing")
     with pytest.warns(UserWarning, match="Could not read"):
