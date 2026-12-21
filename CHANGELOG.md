@@ -9,12 +9,21 @@
   column labels and setup descriptions
 - `draft_contribution(recording=...)`: refer to the whole recording in another
   archive, checked against the local file
-- `save(..., recording="dataset/id")`: file such a draft under a registered zoo
-  recording
+- `save(..., recording="eyelink_02")`: file such a draft under a registered zoo
+  recording with the same file
+- `specimen(sid, context=...)` also cuts from such an external recording
+- `recordings()` has the archive of each recording: `url`, `license`, `authors`,
+  `download`
 
 ### Changed
 
+- Reads catalog version 4 (no datasets), older catalogs are refused
+- Recordings are downloaded from `download` into `recordings/<id>/`
 - Columns of zoo HDF5 files are read in zoo order (time, pupil, validity, rest)
+
+### Removed
+
+- `datasets()`
 
 ## 0.1.2
 
