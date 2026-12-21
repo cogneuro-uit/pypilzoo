@@ -35,6 +35,10 @@ def catalog():
 
     Read from the website once per session. Offline, the last copy read from
     the public zoo is used. Without one, an OSError is raised.
+
+    This is the zoo's raw data and changes with its catalog format. For a
+    stable interface use :func:`animals`, :func:`specimens`,
+    :func:`recordings` and :func:`datasets`.
     """
     if _state["catalog"] is None:
         cached = data_dir() / "catalog.json"

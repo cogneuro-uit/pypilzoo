@@ -8,6 +8,9 @@ def test_tables(site):
     assert pz.animals().loc["blink", "specimens"] == 1
     assert list(pz.specimens("blink").index) == ["B-001"]
     assert pz.recordings().loc["rec_01", "tracker"] == "Test tracker"
+    assert pz.recordings().loc["rec_01", "bytes"] == (site / "site/data/rec_01.h5").stat().st_size
+    test = pz.datasets().loc["test"]
+    assert test.authors == ["A. Author"] and test.license == "CC BY 4.0" and test.doi == ""
     with pytest.raises(KeyError, match="No artifact"):
         pz.specimens("nothing")
 

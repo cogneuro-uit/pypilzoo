@@ -55,7 +55,8 @@ def site(tmp_path, monkeypatch):
     catalog = dict(schema_version=3, animals={
         "blink": dict(id="blink", title="Blink", subtitle="Brief loss", eye="both"),
         "drift": dict(id="drift", title="Drift", subtitle="Ratio", eye="ratio")},
-        datasets={}, recordings={"rec_01": recording}, specimens=[
+        datasets={"test": dict(id="test", title="Test recordings", authors=["A. Author"], license="CC BY 4.0",
+                               url="https://example.org/test")}, recordings={"rec_01": recording}, specimens=[
             specimen("B-001", "blink", 2000.0, 2300.0, featured=True, aliases=["OLD1"], description="A clean gap",
                      **entry(data / "B-001.csv")),
             specimen("D-001", "drift", 5000.0, 9000.0, **entry(data / "D-001.csv"))])

@@ -21,7 +21,8 @@ class Trace:
         columns such as ``gaze_x_right``; only samples with ``valid_<eye> == 1``
         are observed and unmasked
     info : dict
-        the catalog entry
+        the catalog entry; the zoo's raw data, which changes with its catalog
+        format. The properties below are the stable interface.
     windows : pandas.DataFrame
         the specimen windows in this trace: ``id``, ``animal``, ``start`` and
         ``end`` in ms
