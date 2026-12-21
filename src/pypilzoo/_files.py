@@ -11,14 +11,14 @@ _state = {"data_dir": None}
 
 
 def data_dir():
-    """Where downloads are kept: ``pypilzoo`` in the user cache, or as set with :func:`set_data_dir`."""
+    """Where downloads are kept: ``~/.local/share/pypilzoo``, or as set with :func:`set_data_dir`."""
     if _state["data_dir"] is not None:
         return _state["data_dir"]
-    return Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "pypilzoo"
+    return Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "pypilzoo"
 
 
 def set_data_dir(path=None):
-    """Keep downloads in `path`, e.g. ``"."`` for the current folder; by default the user cache."""
+    """Keep downloads in `path`, e.g. ``"."`` for the current folder; by default :func:`data_dir`."""
     _state["data_dir"] = None if path is None else Path(path).resolve()
 
 
