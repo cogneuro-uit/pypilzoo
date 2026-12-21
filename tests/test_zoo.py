@@ -37,6 +37,17 @@ def test_recording_is_cached_and_checked(site):
     assert len(pz.recording("rec_01").data) == 1000
 
 
+def test_recording_file(site):
+    path = pz.data_dir() / "recordings/test/rec_01.h5"
+    assert pz.recording_file("rec_01", download=False) is None
+    assert pz.recording_file("rec_01") == path and path.exists()
+    assert pz.recording_file("rec_01", download=False) == path
+    path.write_bytes(b"changed")
+    assert pz.recording_file("rec_01", download=False) is None
+    with pytest.raises(KeyError, match="No recording"):
+        pz.recording_file("nothing")
+
+
 def test_downloads_are_announced(site, capsys):
     pz.specimen("B-001")
     assert f"B-001.csv (0.0 MB) to {pz.data_dir() / 'specimens'}" in capsys.readouterr().err
