@@ -4,22 +4,16 @@
 
 ### Added
 
-- `write_zoo_hdf5()`: write samples, events, setup and units as a zoo HDF5 file
-- `read_zoo_hdf5()` is public and returns a `Trace`, with the file's attributes,
-  column labels and setup descriptions
-- `draft_contribution(recording=...)`: refer to the whole recording in another
-  archive, checked against the local file
-- `save(..., recording="eyelink_02")`: file such a draft under a registered zoo
-  recording with the same file
-- `specimen(sid, context=...)` also cuts from such an external recording
-- `recordings()` has the archive of each recording: `url`, `license`, `authors`,
-  `download`
+- `write_zoo_hdf5()`: write a zoo HDF5 file
+- `read_zoo_hdf5()` is public and returns a `Trace`
+- `draft_contribution(recording=...)`: refer a recording in another
+- `save(..., recording="eyelink_02")`: file a draft
+- `specimen(sid, context=...)` cuts from an external recording
+- `recordings()` has the archive of each recording
 
 ### Changed
 
-- Reads catalog version 4 (no datasets), older catalogs are refused
 - Recordings are downloaded from `download` into `recordings/<id>/`
-- Columns of zoo HDF5 files are read in zoo order (time, pupil, validity, rest)
 
 ### Removed
 
